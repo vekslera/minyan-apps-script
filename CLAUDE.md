@@ -137,6 +137,28 @@ minyanim: `deploy-all.cmd` (all + the template) or `template.cmd` (`-Templates`:
 **מניין → הגדרה ראשונית** once in each minyan. Then `git push`. Test the .ps1 scripts with PowerShell 7 and a fake
 `clasp` on PATH; keep them Windows PowerShell 5.1-compatible (it is what `*.cmd` runs).
 
+## Where we stopped (read this first in a new session)
+
+- Two minyanim run from this folder's `deploy/minyanim.json`: `steinbach` (the original) and `pergola`, plus the
+  template (`my-template`, in the maintainer's account, vekslera@gmail.com). Both minyanim are updated by
+  `deploy-all`, run as the maintainer, with email alerts on. `Secrets.gs` is retired (address and key are in each
+  Sheet's document properties).
+- Last work, all committed and pushed: the printable QR sign (prize, lottery and Rebbe thresholds, Hebrew dates,
+  smaller QR), the prize setting, email alerts, the read-only account row, the template in the maintainer's account.
+- Not done yet, from earlier lists: the report to the Rebbe's exact contents and sending it by email; a Hebrew-date
+  column in the attendance sheet. The owner has new fixes and one big change to describe.
+- Step by step still applies: one step, README/help/CLAUDE.md, tests, commit, report, wait for approval.
+
+## Working in Claude Code on the owner's laptop
+
+- Run the tests here before every commit: `node test/e2e.js` needs only Node. The browser tests need Playwright
+  (`npm i -D playwright`, `npx playwright install chromium`; `node_modules/` is git-ignored) and, for the QR sign's
+  PDF, `npm i -D qrcodejs@1.0.0 jspdf@2.5.1`.
+- This machine has the clasp login and the git credentials, but **ask the owner before** `deploy\deploy-all.cmd`
+  (it changes live pages), before running anything in the minyanim's Sheets, and before `git push`.
+- Never print, log or commit the contents of `deploy/minyanim.json` or `deploy/maintainer.json` (links with keys).
+- PowerShell scripts: test changes with a fake `clasp` on PATH first, as described under Deploying.
+
 ## When working through the remote device bridge
 
 - Edit in the cloud copy, run the tests there, then stage the changed files under a fresh folder
