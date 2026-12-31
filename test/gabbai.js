@@ -25,6 +25,7 @@ const past = [1, 2, 3, 4, 5, 6, 7, 8].map(n => G.addDays_(today, -n)).filter(d =
 sub({ phone: '0521111111', first: 'משה', last: 'כהן' });
 sub({ phone: '0522222222', first: 'דוד', last: 'לוי' });
 past.forEach(d => sub({ phone: '0521111111', session: sess, date: d }));
+sub({ phone: '0522222222', session: sess, date: past[past.length - 1] });   // over the 25% of the report to the Rebbe on any weekday
 // a duplicate: "דוד לוי" once more without a phone
 { const c = G.loadCtx_(env.ss); G.createPerson_(c, { first: 'דוד', last: 'לוי', phone: '' }); G.flushCtx_(c); G.cacheClear_(); }
 
