@@ -226,9 +226,11 @@ function daysLabel_(days) {
   return run && days.length > 2 ? L[days[0]] + '׳–' + L[days[days.length - 1]] + '׳' : days.map(d => L[d] + '׳').join(', ');
 }
 /** Is this date a minyan day (a minyan weekday and not marked "no minyan")? */
+function isMinyanDay_(s, key) { return s.days.indexOf(dow_(key)) >= 0 && !s.excluded.has(key); }
 /** The last day of the period, as dd/mm/yyyy, when the date is after it (registration is closed); else ''. No end date = never. */
 function periodEnded_(s, key) { return s.end && key > s.end ? fmtKey_(s.end) : ''; }
-function isMinyanDay_(s, key) { return s.days.indexOf(dow_(key)) >= 0 && !s.excluded.has(key); }
+/** The first day of the period, as dd/mm/yyyy, when the date is before it (registration is not open yet); else ''. */
+function periodNotStarted_(s, key) { return s.start && key < s.start ? fmtKey_(s.start) : ''; }
 
 /** A phone typed into a cell ("052-1234567", or 521234567 when Sheets made it a number) → "052-1234567"; else as typed. */
 function phoneCell_(v) {

@@ -625,6 +625,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   // ---- 0 = off: lottery and report to the Rebbe ----
   envG.userEdit('הגדרות', 'B6', '0:00'); envG.userEdit('הגדרות', 'B7', '24:00');
   Q.kioskSubmit(k, { phone: '0521111111', first: 'משה', last: 'כהן', device: 'tablet' });
+  envG.userEdit('הגדרות', 'B3', Q.keyToDate_(Q.addDays_(g.today, -5), tz));      // registration only within the period
   for (let n = 1; n <= 3; n++) { const d = Q.addDays_(g.today, -n); if (Q.dow_(d) !== 6) Q.kioskSubmit(k, { phone: '0521111111', session: s, date: d }); }
   g = W('gabbaiSaveSettings', k, s, Object.assign({}, base, { start: Q.addDays_(g.today, -5), threshold: 0, rebbe: 0 }));
   assert.equal(g.threshold, 0); assert.equal(g.rebbe, 0);
@@ -885,6 +886,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert.equal(H.attHebrew_('2026-10-26', tz), 'ט״ו חשוון תשפ״ז'); assert.equal(H.attHebrew_('', tz), '');
   envH.userEdit('הגדרות', 'B6', 0); envH.userEdit('הגדרות', 'B7', 24);
   const k = envH.props.KIOSK_KEY, sess = H.kioskLogin(k, H.gabbaiPin_()).token;
+  envH.userEdit('הגדרות', 'B3', H.keyToDate_(H.addDays_(H.todayKey_(tz), -20), tz));
   let d1 = H.addDays_(H.todayKey_(tz), -3); while (!H.isMinyanDay_(H.readSettings_(envH.ss, tz), d1)) d1 = H.addDays_(d1, -1);
   let d2 = H.addDays_(d1, -1); while (!H.isMinyanDay_(H.readSettings_(envH.ss, tz), d2)) d2 = H.addDays_(d2, -1);
   const reg = (d, date) => H.kioskSubmit(k, Object.assign({ session: sess, date: date }, d));
@@ -909,7 +911,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('Hebrew date column OK');
 }
 
-// ---------- Registration closes when the period ends ----------
+// ---------- Registration is open only within the period ----------
 {
   const envE = makeEnv(), E = envE.ctx, tz = 'Asia/Jerusalem';
   E.setup();
@@ -940,7 +942,19 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   end('');                                                              // no end date → nothing to close
   assert.equal(E.kioskInit(k, '').ended, ''); assert.equal(self('יוסף').ok, true);
   end(30); assert.equal(self('אברהם').ok, true, 'a new end date opens it again');
-  console.log('period end OK');
+  // before the first day: closed; on the first day: open
+  const start = n => set('תחילת התקופה', n === '' ? '' : E.keyToDate_(day(n), tz));
+  start(1);
+  assert.equal(E.kioskInit(k, '').opens, '12/11/2026');
+  const n1 = attN(), p1 = pendN();
+  x = self('נח'); assert.equal(x.ok, false); assert(/ייפתח ב-12\/11\/2026/.test(x.message), x.message);
+  assert.equal(self('נח', { outsideOk: true }).ok, false);
+  x = self('נח', { session: session, date: day(-1) }); assert.equal(x.ok, false); assert(/לפני תחילת התקופה/.test(x.message));
+  assert.equal(attN(), n1); assert.equal(pendN(), p1);
+  start(0); assert.equal(E.kioskInit(k, '').opens, ''); assert.equal(self('נח').ok, true);
+  assert.equal(self('נח', { session: session, date: day(-1) }).ok, false, 'gabbai mode: a day before the period');
+  start(''); assert.equal(E.kioskInit(k, '').opens, ''); assert.equal(self('שם').ok, true, 'no start date: no limit');
+  console.log('period start and end OK');
 }
 
 console.log('\nALL OK');

@@ -90,8 +90,9 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   "כבוי", in the tools and in the Sheet menu). Hours are text in half-hour steps (`8:30`).
 - Minyan weekdays (`ימי המניין`, Hebrew letters, default `א ב ג ד ה ו`): `s.days` = weekday numbers 0–5. A day
   counts when `isMinyanDay_` (a minyan weekday, not in column E); registration, gabbai mode and the import refuse
-  other weekdays. After `s.end` (`periodEnded_`) registration is closed, in gabbai mode too for later dates; the review
-  list and the import stay open. Never test `dow_ === 6` alone for "is there a minyan".
+  other weekdays. Before `s.start` (`periodNotStarted_`) and after `s.end` (`periodEnded_`)
+  registration is closed, in gabbai mode too for dates outside the period; the review list and the import stay open.
+  Never test `dow_ === 6` alone for "is there a minyan".
 - Scaling: decided on **option C** — a copy per minyan in the minyan's own Google account. New minyanim copy a
   **template** Sheet (code only, never set up or deployed) and follow `docs/INSTALL-he.md`. `deploy-all.ps1` updates
   everything in `minyanim.json`: push from a temp folder (`Secrets.gs` only to the entry with `.clasp.json`'s

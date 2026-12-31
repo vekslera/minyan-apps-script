@@ -113,6 +113,19 @@ const shim = `
     await k.close();
     env.userEdit('הגדרות', 'B' + eRow, old);
   }
+  // closed: the period starts tomorrow
+  {
+    const tz = 'Asia/Jerusalem', old = env.ss.getSheetByName('הגדרות').data[2][1], first = G.addDays_(today, 1);
+    env.userEdit('הגדרות', 'B3', G.keyToDate_(first, tz));
+    k = await page(freshKiosk(), { width: 390, height: 700 }, true);
+    const why = (await k.textContent('#closed')).trim();
+    console.log('closed (not started):', why);
+    if (!why.includes('עוד לא נפתח') || !why.includes(G.fmtKey_(first))) throw new Error('not-started screen: ' + why);
+    if (await k.isVisible('#form')) throw new Error('form shown before the period');
+    await k.screenshot({ path: 'shots/k8d-not-started.png' });
+    await k.close();
+    env.userEdit('הגדרות', 'B3', old);
+  }
   // closed: today is not one of the minyan's weekdays
   {
     const dRow = env.ss.getSheetByName('הגדרות').data.findIndex(x => x[0] === 'ימי המניין') + 1;

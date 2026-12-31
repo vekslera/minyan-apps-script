@@ -31,6 +31,7 @@ function refreshClosed() {
   var i = S.info, why = '';
   if (!S.session) {
     if (i.ended) why = 'הרישום הסתיים<small>תקופת הרישום הסתיימה ב-' + i.ended + '</small>';
+    else if (i.opens) why = 'הרישום עוד לא נפתח<small>הרישום ייפתח ב-' + i.opens + '</small>';
     else if (i.dow === 6) why = 'שבת שלום<small>אין רישום בשבת</small>';
     else if (i.minyanDay === false) why = 'היום אין מניין<small>המניין מתקיים בימים ' + daysLabel_(i.days) + '</small>';
     else if (i.noMinyan) why = 'היום אין רישום';
