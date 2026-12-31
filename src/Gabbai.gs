@@ -112,7 +112,7 @@ function gabbaiSaveSettings(key, session, d) {
   if (start > end) throw new Error('תחילת התקופה אחרי סופה');
   if (!(thr >= 0 && thr <= 100)) throw new Error('אחוז הנוכחות להגרלה צריך להיות בין 0 (כבוי) ל-100');
   if (!(reb >= 0 && reb <= 100)) throw new Error('אחוז הנוכחות לדוח לרבי צריך להיות בין 0 (כבוי) ל-100');
-  // days: weekday numbers 0 (Sunday) … 6 (Shabbat); left out = unchanged
+  // days: weekday numbers 0 (Sunday) … 6 (Motzaei Shabbat); left out = unchanged
   const days = d.days === undefined ? null : Array.from(new Set((d.days || []).map(Number))).filter(x => x >= 0 && x <= 6).sort();
   if (days && !days.length) throw new Error('יש לבחור לפחות יום מניין אחד');
   // the gabbai's name and phone (for the QR sign): optional; left out = unchanged

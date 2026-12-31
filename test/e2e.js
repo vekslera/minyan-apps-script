@@ -664,7 +664,8 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert.deepEqual(P('א׳–ה׳'), [0, 1, 2, 3, 4]); assert.deepEqual(P('א,ג, ו'), [0, 2, 5]);
   assert.equal(Q.parseDays_(''), null);
   assert.deepEqual(P('ש'), [6]); assert.deepEqual(P('א-ש'), [0, 1, 2, 3, 4, 5, 6]); assert.deepEqual(P('ה, ו, שבת'), [4, 5, 6]);
-  assert.equal(Q.daysLabel_([0, 1, 2, 3, 4, 5, 6]), 'א׳–שבת'); assert.equal(Q.daysLabel_([0, 6]), 'א׳, שבת');
+  assert.deepEqual(P('ה, מוצאי שבת'), [4, 6]); assert.deepEqual(P('א-ו מוצ״ש'), [0, 1, 2, 3, 4, 5, 6]);
+  assert.equal(Q.daysLabel_([0, 1, 2, 3, 4, 5, 6]), 'א׳–מוצאי שבת'); assert.equal(Q.daysLabel_([0, 6]), 'א׳, מוצאי שבת');
   assert.equal(Q.daysLabel_([0, 1, 2, 3, 4, 5]), 'א׳–ו׳'); assert.equal(Q.daysLabel_([0, 2]), 'א׳, ג׳');
   // default: Sunday to Friday, written in the sheet
   const sh = envD.ss.getSheetByName('הגדרות');
@@ -959,7 +960,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('period start and end OK');
 }
 
-// ---------- Shabbat: a minyan day only when the gabbai chose it ----------
+// ---------- Motzaei Shabbat: a minyan day only when the gabbai chose it ----------
 {
   const envS = makeEnv(), Z = envS.ctx, tz = 'Asia/Jerusalem';
   Z.setup();
@@ -987,16 +988,20 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert.equal(Z.kioskInit(k, '').minyanDay, true);
   x = self(); assert.equal(x.ok, true); assert.equal(x.date, sat);
   assert.equal(days().length, 7); assert(days().includes(sat), 'Shabbat counts');
+  Z.gabbaiWeekly(k, session, sat);
+  assert(envS.ss.getSheets().some(q => q.data.some(r => r.includes('מוצ״ש 14/11'))), 'the weekly report names the day');
   imp = Z.gabbaiParseImport(k, session, posted, '');
   assert.equal(imp.rows[0].date, sat); assert.equal(imp.rows[0].onShabbat, true); assert.equal(imp.rows[0].shifted, undefined);
   assert.equal(Z.gabbaiQueueImport(k, session, imp.rows).added, 1);
   imp = Z.gabbaiParseImport(k, session, 'שבת 14/11\nפרידמן', '');
   assert.deepEqual(Array.from(imp.rows, r => r.date + r.name), [sat + 'פרידמן'], '"שבת" is a day, not a name');
+  imp = Z.gabbaiParseImport(k, session, 'מוצאי שבת 14/11 פרידמן\nמוצ״ש 14/11\nלוי', '');
+  assert.deepEqual(Array.from(imp.rows, r => r.date + r.name), [sat + 'פרידמן', sat + 'לוי']);
   // still an ordinary day in every other way
   set('ימי המניין', 'א-ה, ש'); assert.equal(Z.kioskInit(k, '').minyanDay, true);
   Z.gabbaiSetNoMinyan(k, session, [sat]); assert.equal(self().ok, false); assert(!days().includes(sat));
   Z.setup(); assert.equal(sh.getRange(cell('ימי המניין')).getValue(), 'א-ה, ש', 'setup keeps the choice');
-  console.log('Shabbat as a minyan day OK');
+  console.log('Motzaei Shabbat as a minyan day OK');
 }
 
 console.log('\nALL OK');

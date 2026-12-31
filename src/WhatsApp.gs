@@ -4,15 +4,15 @@
 // ======================================================================================
 
 /**
- * Lines of pasted WhatsApp text → [{date:'yyyy-mm-dd'|'', name}]. shabbat = the minyan also meets on Shabbat.
- * A row dated only by a message sent on Shabbat is marked: shifted (moved to Friday) or onShabbat (left on Shabbat).
+ * Lines of pasted WhatsApp text → [{date:'yyyy-mm-dd'|'', name}]. shabbat = the minyan also meets on Motzaei Shabbat.
+ * A row dated only by a message sent on Shabbat is marked: shifted (moved to Friday) or onShabbat (left on Saturday's date).
  */
 function parseWhatsAppLines_(lines, todayKey, shabbat) {
   const out = [];
   let cur = '', shifted = false, onShabbat = false;
   const DATE_RE = /(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?/;
   const BULLET_RE = /^\s*(?:\d{1,3}\s*[.)\-:]\s*|[-–•*·▪●○◦>]+\s*)/;
-  const DAYWORDS_RE = /(?:^|\s)(?:יום\s+)?(?:[א-ו]['׳]|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)(?=\s|$|[,:.\-])/g;
+  const DAYWORDS_RE = /(?:^|\s)(?:יום\s+)?(?:[א-ו]['׳]|ראשון|שני|שלישי|רביעי|חמישי|שישי|(?:מוצאי\s+)?שבת|מוצ["״]ש)(?=\s|$|[,:.\-])/g;
   for (const line of lines) {
     let t = String(line).replace(INVISIBLE_RE, '').replace(EMOJI_RE, '').trim();
     if (!t) continue;
@@ -22,7 +22,7 @@ function parseWhatsAppLines_(lines, todayKey, shabbat) {
     if (pm) {
       const pd = pm[1].match(DATE_RE);
       const posted = pd ? dmyToKey_(pd[1], pd[2], pd[3], todayKey) : '';
-      // A list posted on Shabbat (usually Motzaei Shabbat) is Friday's list, unless the minyan meets on Shabbat too.
+      // A list posted on Shabbat (usually Motzaei Shabbat) is Friday's list, unless the minyan meets on Motzaei Shabbat too.
       if (posted) { const sat = dow_(posted) === 6; shifted = sat && !shabbat; onShabbat = sat && !!shabbat; cur = shifted ? addDays_(posted, -1) : posted; }
       t = pm[3].trim();
       if (!t) continue;

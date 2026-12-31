@@ -16,8 +16,8 @@ function fillHours() {
     if (h > 0) $('setTo').add(new Option(label, String(h)));
   }
 }
-var DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'שבת'];
-/** One checkbox per weekday (Sunday … Shabbat); days = the chosen weekday numbers. */
+var DAY_NAMES = ['ראשון', 'שני', 'שלישי', 'רביעי', 'חמישי', 'שישי', 'מוצאי שבת'];
+/** One checkbox per weekday (Sunday … Motzaei Shabbat); days = the chosen weekday numbers. */
 function renderDays(days) {
   $('setDays').innerHTML = DAY_NAMES.map(function (n, i) {
     var on = days.indexOf(i) >= 0;
