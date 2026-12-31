@@ -34,7 +34,8 @@ function readSettings_(ss, tz) {
   const map = raw.map;
   const num = (x, d) => (x === '' || x == null || isNaN(Number(x))) ? d : Number(x);
   const excluded = new Set(raw.excluded);
-  return { name: String(map[SET.NAME] || 'מניין שחרית').trim(), start: toKey_(map[SET.START], tz), end: toKey_(map[SET.END], tz),
+  return Object.assign(kidsSettings_(map), {                              // Children.gs: who, adults, kids, waGroup
+           name: String(map[SET.NAME] || 'מניין שחרית').trim(), start: toKey_(map[SET.START], tz), end: toKey_(map[SET.END], tz),
            days: parseDays_(map[SET.DAYS]) || DEFAULT_DAYS.slice(),       // weekdays 0 (Sunday) … 6 (Motzaei Shabbat, only when chosen)
            gabbaiName: String(map[SET.GNAME] == null ? '' : map[SET.GNAME]).trim(), gabbaiPhone: phoneCell_(map[SET.GPHONE]),
            prize: String(map[SET.PRIZE] == null ? '' : map[SET.PRIZE]).trim(),
@@ -45,7 +46,7 @@ function readSettings_(ss, tz) {
            // The web-app address comes from Secrets.gs (deploymentId) only; the old sheet row until setup() removes it.
            url: webAppUrlFromSecrets_() || String(map[OLD_SET.URL] || '').trim(),
            shul: shulFromSheet_(map, raw.notes || {}),
-           excluded: excluded };
+           excluded: excluded });
 }
 
 /**

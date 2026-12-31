@@ -101,7 +101,7 @@ clasp login                # opens a browser: choose the minyan account and allo
 **Push:**
 
 ```bash
-clasp status      # lists what will be uploaded from src/: 21 .gs files, 7 .html files (one in styles/), 29 scripts/…/*.js files, appsscript.json
+clasp status      # lists what will be uploaded from src/: 22 .gs files, 7 .html files (one in styles/), 29 scripts/…/*.js files, appsscript.json
 clasp push -f     # -f overwrites the project's manifest without asking
 ```
 
@@ -201,6 +201,8 @@ Then upload it with `clasp push` (route B: just save the file).
 | 14–15 | שם הגבאי / טלפון הגבאי | Optional. Shown on the printable QR sign as the person to ask when someone can't register. Empty = the sign names only the developer. The phone is kept as text (`050-1234567`) |
 | 16 | חשבון Google של המניין | **Filled in by setup, read-only:** the Google account that owns the Sheet. Editing the cell brings a warning, and a change is put back at once. Information for whoever looks after the minyan; error alerts mention it too |
 | 17 | פרס ההגרלה | Optional. Shown on the printable QR sign: "מבצע!!! הגרלה על …". Empty = "מבצע!!! הגרלה!". Kept as text (so `770$` stays as typed) |
+| 18 | מי נרשם | Who registers: `מבוגרים` (the default), `ילדים` or `מבוגרים וילדים`, chosen from a list. See [Children](#children). Empty or unclear = adults |
+| 19 | קישור לקבוצת הוואטסאפ | Optional. The invite link of a WhatsApp group (`https://chat.whatsapp.com/…`), for a join button after registering. Empty, or any other address = no button |
 
 - **Values go in column B.** Column C is only an explanation, and a value typed there is ignored.
 - **Days with no minyan.** Column **E**, one date per cell, for single dates with no registration (e.g. a holiday week). Yom Tov is [left out by itself](#shabbat-and-yom-tov). They don't count toward the percentage. Weekdays the minyan never meets go in row 13, not here.
@@ -309,6 +311,18 @@ The same tools are in the Sheet's **מניין** menu:
 - **The review list and the WhatsApp import** keep working, so what is waiting can be finished before the final report and the lottery.
 - **To open registration again,** set new dates in the gabbai tools → **הגדרות** (or in the הגדרות sheet).
 
+### Children
+
+For an activity where children are counted. **In progress:** the settings, the tabs and the list are ready; registering children on the page comes in the next steps, so for now the registration page still registers adults only, whatever is chosen here. The whole design: [docs/superpowers/specs](docs/superpowers/specs/2026-12-31-children-registration-design.md).
+
+- **Switch it on.** Gabbai tools → **הגדרות** → **מי נרשם**, or the same row in the הגדרות sheet and then **מניין → הגדרה ראשונית**. This adds three tabs, separate from the adults': **ילדים** (the list), **נוכחות ילדים** and **ילדים לבדיקה**. Switching back to adults leaves the tabs and their contents in place.
+- **Bring in an existing list.**
+  1. Copy the surname, child and parent columns, without the headings, and paste them into columns B–D of **ילדים**, under the heading row.
+  2. Run **מניין → סידור רשימת הילדים** (in the menu only where children register; reload the Sheet if it's missing).
+  3. It tidies spaces and gives each child an ID (`C001` …). It asks before deleting duplicate rows (same surname, child and parent), and never deletes a row already in use.
+  4. It counts the rows without a child's name (a blank or `?`; these never get an ID), and the children without a parent or a surname. Fill them in and run it again; it is safe to repeat.
+- **Don't fill in or change the ID column.** Your own columns can go to the right of **הערות**.
+
 ### Gabbai tools page
 
 A web page with the gabbai's work, for when the Sheet isn't at hand. It needs the gabbai code, like gabbai mode.
@@ -338,7 +352,7 @@ A web page with the gabbai's work, for when the Sheet isn't at hand. It needs th
       - When some lines are left out, the content is centered on the page.
     - **How it is made:** the page draws it in the browser (`scripts/gabbai/poster.js`) and makes the PDF with jsPDF from cdnjs, loaded only when the button is pressed. No new Google permission is needed.
     - **Getting it:** **הורדת PDF** downloads `minyan-QR.pdf`, and **שיתוף** appears where the phone can share files. If the download doesn't work, long-press the picture to save it.
-  - **הגדרות** — the gabbai's name and phone (for the QR sign), the minyan's name, the minyan's weekdays (a box per day, Sunday to Friday and Motzaei Shabbat; at least one; Motzaei Shabbat is off by default), the self-registration hours (half-hour steps: 8:00, 8:30, 9:00 …), the period, the lottery threshold, the report-to-the-Rebbe threshold, and the days without a minyan (add or remove dates). Saved to the הגדרות sheet.
+  - **הגדרות** — the gabbai's name and phone (for the QR sign), the minyan's name, the minyan's weekdays (a box per day, Sunday to Friday and Motzaei Shabbat; at least one; Motzaei Shabbat is off by default), the self-registration hours (half-hour steps: 8:00, 8:30, 9:00 …), the period, the lottery threshold, the report-to-the-Rebbe threshold, who registers and the WhatsApp group ([Children](#children)), and the days without a minyan (add or remove dates). Saved to the הגדרות sheet.
   - **שינוי קוד גבאי** — asks for the current code; everyone else is logged out of gabbai mode, you stay in.
   - **יציאה** — logs out. After 30 minutes without activity the page logs out by itself.
 - **What stays in the Sheet only:** editing the tabs by hand. Every setting can be changed on the tools page.
@@ -451,6 +465,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `HebrewColumn.gs` | The Hebrew-date column of the נוכחות sheet: its text for new rows, and filling older rows in setup |
 | `Reports.gs` | Weekly and final reports, lottery draw (shared by the Sheet menu and the tools page) |
 | `PersonDays.gs` | One person's attendance calendar on the gabbai tools page: reading the days, adding and removing them |
+| `Children.gs` | Who registers (adults / children / both), the WhatsApp link, the children's tabs, arranging a pasted list of children |
 | `Duplicates.gs` | Finding and merging duplicate people (shared by the Sheet menu and the tools page) |
 | `Utils.gs` | Dates, settings, keys, private-settings loader, small helpers |
 | `Account.gs` | The read-only row with the minyan's Google account (filled in by setup, put back if edited) |

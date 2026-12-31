@@ -25,6 +25,8 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   `Account.gs` (the read-only הגדרות row with the owner's Google account; `ACCOUNT` property; onEdit puts it back),
   `PersonDays.gs` + `scripts/gabbai/person.js` (one person's calendar; saves a batch of ticks, unticking deletes rows),
   `HebrewColumn.gs` (the Hebrew date, last column of נוכחות; sheets are read by position, so new columns go at the end).
+  `Children.gs` (the setting `מי נרשם` → `s.who/adults/kids`, `s.waGroup`; the tabs ילדים, נוכחות ילדים, ילדים לבדיקה, which
+  exist only where children register; never put a child in the adults' tabs).
 - `*Page.html` / `*Dialog.html` — pages. `scripts/**/*.js` — browser code. `styles/tools.html` — shared CSS.
 - One implementation per feature, thin wrappers per surface (Sheet menu / dialogs vs. web tools).
 - `test/` — Node tests against a simulated Sheet (`test/mock.js`); never uploaded.
@@ -154,6 +156,8 @@ minyanim: `deploy-all.cmd` (all + the template) or `template.cmd` (`-Templates`:
 - Last work, all committed and pushed: the printable QR sign (prize, lottery and Rebbe thresholds, Hebrew dates,
   smaller QR), the prize setting, email alerts, the read-only account row, the template in the maintainer's account.
 - Hebrew-date column in the attendance sheet: done; after deploying, run **מניין → הגדרה ראשונית** once in each minyan.
+- **In progress: children's registration.** Spec: `docs/superpowers/specs/2026-12-31-children-registration-design.md` (its
+  "Order of work" says what is done). The owner's list of children is private: never in git, tests or docs.
 - Not done yet: the report to the Rebbe's exact contents and sending it by email (the owner: less relevant for now). The owner has new fixes and one big change to describe.
 - Step by step still applies: one step, README/help/CLAUDE.md, tests, commit, report, wait for approval.
 

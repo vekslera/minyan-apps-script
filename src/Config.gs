@@ -6,6 +6,7 @@
 const SH = {
   HELP: 'הוראות', SETTINGS: 'הגדרות', PEOPLE: 'אנשים', ATT: 'נוכחות', PENDING: 'לבדיקה',
   DUPS: 'כפילויות', DRAWS: 'הגרלות', FINAL: 'דוח סופי',
+  KIDS: 'ילדים', KIDS_ATT: 'נוכחות ילדים', KIDS_PENDING: 'ילדים לבדיקה',        // Children.gs; only where children register
 };
 
 const PEOPLE_HDR = ['מזהה', 'שם פרטי', 'שם משפחה', 'טלפון', 'איותים נוספים', 'נוסף בתאריך', 'הערות'];
@@ -40,6 +41,8 @@ const SET = {
   GPHONE: 'טלפון הגבאי',
   ACCOUNT: 'חשבון Google של המניין',
   PRIZE: 'פרס ההגרלה',
+  WHO: 'מי נרשם',
+  WA_GROUP: 'קישור לקבוצת הוואטסאפ',
 };
 // The developer, on the printable QR sign (with the gabbai, or alone when the gabbai's details aren't set).
 const DEVELOPER = { name: 'אלכס וקסלר', phone: '052-8353205' };
@@ -63,6 +66,8 @@ const SET_ROWS = [
   [SET.GPHONE, 'טלפון לסמס, מופיע בדף ה-QR להדפסה'],
   [SET.ACCOUNT, 'נרשם אוטומטית בהגדרה ראשונית: החשבון שהגיליון שייך לו. לא לעריכה'],
   [SET.PRIZE, 'מופיע בדף ה-QR להדפסה: "מבצע!!! הגרלה על …", למשל טיסה לרבי. ריק = בלי שם פרס'],
+  [SET.WHO, 'מבוגרים, ילדים, או מבוגרים וילדים. אחרי שינוי כאן מריצים שוב הגדרה ראשונית'],
+  [SET.WA_GROUP, 'קישור ההזמנה לקבוצה (https://chat.whatsapp.com/…). ריק = בלי כפתור הצטרפות'],
 ];
 
 // Name-matching thresholds (0..1)

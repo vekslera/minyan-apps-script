@@ -18,6 +18,7 @@
  *   HebrewColumn.gs    the Hebrew-date column of the attendance sheet
  *   Reports.gs         weekly and final reports, lottery draw
  *   PersonDays.gs      one person's attendance calendar on the gabbai tools page
+ *   Children.gs        who registers (adults / children), the children's tabs and list
  *   Duplicates.gs      finding and merging duplicate people
  *   Utils.gs           dates, settings, keys, small helpers
  *   Secrets.gs         optional, older installs only (page address, link key). Not in git; see Secrets.gs.example.
@@ -38,9 +39,9 @@ function onOpen() {
   // A Sheet that was never set up (e.g. just copied from the template): point to the first step.
   try { const ss = SpreadsheetApp.getActive(); if (!ss.getSheetByName(SH.SETTINGS)) ss.toast('להתחלה: תפריט מניין ← הגדרה ראשונית', 'ברוכים הבאים', 30); } catch (e) {}
   // A switched-off tool (threshold 0) stays in the menu, marked "(כבוי)"; choosing it explains how to switch it on.
-  let lotteryOn = true, rebbeOn = true;
-  try { const ss = SpreadsheetApp.getActive(), s = readSettings_(ss, ss.getSpreadsheetTimeZone()); lotteryOn = s.threshold > 0; rebbeOn = s.rebbe > 0; } catch (e) {}
-  SpreadsheetApp.getUi().createMenu('מניין')
+  let lotteryOn = true, rebbeOn = true, kidsOn = false;
+  try { const ss = SpreadsheetApp.getActive(), s = readSettings_(ss, ss.getSpreadsheetTimeZone()); lotteryOn = s.threshold > 0; rebbeOn = s.rebbe > 0; kidsOn = s.kids; } catch (e) {}
+  const menu = SpreadsheetApp.getUi().createMenu('מניין')
     .addItem('קישור לדף הרישום', 'menuKioskLink')
     .addItem('כתובת דף הרישום (הדבקה)', 'menuWebUrl')
     .addItem('רישומים לבדיקה', 'menuReview')
@@ -52,7 +53,9 @@ function onOpen() {
     .addItem(lotteryOn ? 'הגרלה' : 'הגרלה (כבוי)', 'menuDraw')
     .addSeparator()
     .addItem('איתור כפילויות', 'menuFindDuplicates')
-    .addItem('מיזוג הכפילויות המסומנות', 'menuMerge')
+    .addItem('מיזוג הכפילויות המסומנות', 'menuMerge');
+  if (kidsOn) menu.addItem('סידור רשימת הילדים', 'menuArrangeKids');       // Children.gs
+  menu
     .addSeparator()
     .addItem('שינוי קוד גבאי', 'menuChangePin')
     .addItem('הגדרה ראשונית', 'setup')
@@ -91,6 +94,7 @@ function setup() {
 
   const st = ensureSheet_(ss, SH.SETTINGS, null);
   const moved = migrateSettings_(st, tz);
+  whoChoices_(st);                                             // Children.gs
   recordAccount_(ss);                                          // Account.gs
 
   const people = ensureSheet_(ss, SH.PEOPLE, PEOPLE_HDR);
@@ -112,6 +116,7 @@ function setup() {
   kioskKey_(); adminToken_();
   { const n = installDailyCheck_(); if (n) moved.push(n); }   // Notify.gs
   cacheClear_();
+  ensureKidsSheets_(ss, readSettings_(ss, tz));                // Children.gs
 
   // Remove the empty default sheet ("Sheet1" / "גיליון1").
   const ours = new Set(Object.values(SH));
@@ -202,10 +207,12 @@ function migrateSettings_(st, tz) {
   defaults[SET.NAME] = 'מניין שחרית'; defaults[SET.START] = keyToDate_(today, tz); defaults[SET.END] = keyToDate_(addDays_(today, 29), tz);
   defaults[SET.PCT] = 75; defaults[SET.REBBE] = 25; defaults[SET.DAYS] = fmtDays_(DEFAULT_DAYS); defaults[SET.FROM] = 5; defaults[SET.TO] = 11;
   defaults[SET.GNAME] = ''; defaults[SET.GPHONE] = ''; defaults[SET.ACCOUNT] = ''; defaults[SET.PRIZE] = '';
+  defaults[SET.WHO] = WHO_LABELS.adults; defaults[SET.WA_GROUP] = '';
   defaults[SET.LAT] = ''; defaults[SET.LNG] = ''; defaults[SET.RADIUS] = SHUL_SET.NEW_RADIUS; defaults[SET.TOL] = '';
   SET_ROWS.forEach(r => { value[r[0]] = old[r[0]] ? old[r[0]].b : defaults[r[0]]; note[r[0]] = old[r[0]] && String(old[r[0]].c) ? old[r[0]].c : r[1]; });
   if (/שעה עגולה/.test(String(note[SET.FROM]))) note[SET.FROM] = SET_ROWS.find(r => r[0] === SET.FROM)[1];   // older wording
   [SET.PCT, SET.REBBE].forEach(l => { if (!/כבוי/.test(String(note[l]))) note[l] = SET_ROWS.find(r => r[0] === l)[1]; });   // mention "0 = off"
+  value[SET.WHO] = WHO_LABELS[parseWho_(value[SET.WHO])];                                      // one of the cell's choices
   if (!/מוצאי שבת/.test(String(note[SET.DAYS]))) note[SET.DAYS] = SET_ROWS.find(r => r[0] === SET.DAYS)[1];                        // mention Motzaei Shabbat
   // Hours as text ("8:30"): a number stays as it is, a time typed into the cell becomes "H:MM".
   [SET.FROM, SET.TO].forEach(l => { const h = parseHour_(value[l], null, tz); if (h != null) value[l] = fmtHour_(h); });
@@ -264,6 +271,8 @@ function writeHelp_(sh) {
     ['הקוד: לפחות 6 תווים. הוא שמור במקום מוסתר (לא בגיליון); בעל הגיליון רואה אותו בתפריט מניין ← קישור לדף הרישום. אפשר להחליף אותו (בכלי הגבאי, או כאן: מניין ← שינוי קוד גבאי). 3 קודים שגויים נועלים את הכניסה לדקה. "יציאה" מנתקת; אחרי 30 דקות ללא פעילות הניתוק אוטומטי.'],
     ['כלי גבאי בדפדפן ובטלפון: במצב גבאי לוחצים "כלי גבאי". שם: רישומים לבדיקה, ייבוא מוואטסאפ, דוחות עם טקסט לוואטסאפ, הגרלה, נוכחות לפי אדם, כפילויות, קישור ו-QR, מיקום בית הכנסת, הגדרות (שם, ימי המניין, שעות רישום, תקופה, אחוזים, פרטי הגבאי, פרס ההגרלה, ימים ללא מניין), שינוי קוד. אותם כלים גם בתפריט "מניין" כאן.'],
     ['נוכחות לפי אדם (בכלי הגבאי): מחפשים שם ורואים לוח חודשי של ימי הנוכחות בתקופה. לחיצה על יום מניין שעבר מוסיפה או מסירה נוכחות, ואז "שמירה".'],
+    ['מי נרשם (בהגדרות): מבוגרים, ילדים, או מבוגרים וילדים. כשנרשמים ילדים נוספים הגיליונות "ילדים", "נוכחות ילדים" ו"ילדים לבדיקה", נפרדים מאלה של המבוגרים. אחרי שינוי ישירות בגיליון הגדרות מריצים שוב: מניין ← הגדרה ראשונית.'],
+    ['רשימת ילדים קיימת: מדביקים בגיליון "ילדים" שם משפחה, שם הילד ושם ההורה (עמודות B עד D), ואז מניין ← סידור רשימת הילדים. כל ילד מקבל מזהה, ושורות כפולות נמחקות רק אחרי אישור. את עמודת המזהה לא ממלאים ולא משנים.'],
     ['חשבון Google של המניין: נרשם אוטומטית בגיליון הגדרות בהגדרה ראשונית, ואינו לעריכה.'],
     ['תקלות: תקלה בדף או בכלי הגבאי נשלחת מיד כהתראה למפתח (בדיקה: מניין ← שליחת התראת בדיקה למפתח), ופעם ביום נבדק שהכול תקין (למשל שיש רישומים ושהתקופה לא הסתיימה). בהתראה אין שמות, טלפונים או מיקומים.'],
     ['דף QR להדפסה: כלי הגבאי ← קישור ו-QR ← "דף QR להדפסה (PDF)". דף A4 עם שם המניין, ההגרלה (הפרס והאחוז), הדוח לרבי, תאריכי הרישום בעברית, קוד QR, הוראות רישום, ולמי לפנות: הגבאי (שם וטלפון) והמפתח. הפרס, האחוזים והתאריכים — בכלי הגבאי ← הגדרות. מורידים כ-PDF ומדפיסים, או משתפים.'],

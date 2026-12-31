@@ -116,7 +116,7 @@ function makeEnv(opts) {
   const htmlOut = raw => { const s = stripInScripts(raw); const o = { html: s, getContent: () => s }; ['setTitle', 'addMetaTag', 'setWidth', 'setHeight'].forEach(m => o[m] = () => o); return o; };
   const ctx = {
     console, Date: FakeDate, Set, Map, Math, JSON, Intl, Number, String, Array, Object, isNaN, RegExp, Error,
-    SpreadsheetApp: { ProtectionType: { RANGE: 'RANGE', SHEET: 'SHEET' }, getActive: () => ss, getActiveSpreadsheet: () => ss, getUi: () => { if (ctx.__webContext) throw new Error('Cannot call SpreadsheetApp.getUi() from this context.'); return ui; }, flush() {} },
+    SpreadsheetApp: { ProtectionType: { RANGE: 'RANGE', SHEET: 'SHEET' }, getActive: () => ss, getActiveSpreadsheet: () => ss, newDataValidation: () => { const b = { requireValueInList: () => b, setAllowInvalid: () => b, build: () => ({}) }; return b; }, getUi: () => { if (ctx.__webContext) throw new Error('Cannot call SpreadsheetApp.getUi() from this context.'); return ui; }, flush() {} },
     Utilities: {
       formatDate: fmt,
       parseDate: (k, tz) => new FakeDate(k + 'T09:00:00Z'),

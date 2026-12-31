@@ -285,6 +285,15 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
   assert(!(await overflow(p)), 'settings fit the phone');
   await p.screenshot({ path: 'test/shots/g12-phone-settings.png', fullPage: true });
   // 0 = off: the tiles stay, disabled and marked "כבוי"
+  // who registers and the WhatsApp group
+  assert.equal(await p.inputValue('#setWho'), 'adults');
+  await p.selectOption('#setWho', 'both'); await p.fill('#setWaGroup', 'https://example.com/x'); await p.click('#setSave'); await p.waitForTimeout(400);
+  assert(/וואטסאפ אינו תקין/.test(await p.textContent('body'))); assert.equal(env.ss.getSheetByName('ילדים'), null);
+  await p.fill('#setWaGroup', 'https://chat.whatsapp.com/TestGroup123'); await p.click('#setSave'); await p.waitForTimeout(400);
+  assert(/נשמרו/.test(await p.textContent('#settingsNote'))); assert.equal(await p.inputValue('#setWho'), 'both'); assert(env.ss.getSheetByName('ילדים'));
+  await p.screenshot({ path: 'test/shots/g15-who.png', fullPage: true });
+  await p.selectOption('#setWho', 'adults'); await p.fill('#setWaGroup', ''); await p.click('#setSave'); await p.waitForTimeout(400);
+  assert.equal(G.readSettings_(env.ss, 'Asia/Jerusalem').kids, false);
   await p.fill('#setPct', '0'); await p.fill('#setRebbe', '0'); await p.click('#setSave'); await p.waitForTimeout(400);
   assert(/ההגרלה כבויה/.test(await p.textContent('#settingsNote')) && /הדוח לרבי כבוי/.test(await p.textContent('#settingsNote')));
   await p.click('#back'); await p.waitForTimeout(500);

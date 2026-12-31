@@ -1,6 +1,6 @@
 # Children's registration: design
 
-Status: waiting for the owner's approval. Names below are invented.
+Status: approved by the owner on 2026-12-31, except rule 3 of the parent's screen (cousins), still being discussed. Names below are invented.
 
 ## Why
 
@@ -97,8 +97,8 @@ old list are not brought in.
  [ רישום ]
 ```
 
-1. **Phone first, and required**, wherever children are registered. A known number is enough. With a new number the surname
-   and first name are required too. The main button reads "המשך" until the children are shown, then "רישום".
+1. **A phone number is required to register children**, not to register an adult. In "both" mode an adult without a phone
+   can register only himself. A known number is enough; with a new number the surname and first name are required too. The main button reads "המשך" until the children are shown, then "רישום".
 2. **Which children are offered:** active children linked to this phone, plus children not yet linked to any phone whose
    surname and parent's first name match (spellings and nicknames, as for adults). Children this phone marked "לא שלי"
    are left out. The list is one screen that scrolls.
@@ -122,8 +122,13 @@ never fails because the parent's name resembles another adult's: the phone decid
 person (joined later with the existing duplicates tool). In "both" mode the adult's own attendance keeps the current rules,
 including review; the children are registered either way.
 
-Wording is neutral: "ילדים" and "הורה". Where only children register, "מניין" on the page becomes "פעילות"
-(for example "היום אין פעילות").
+Wording is neutral: "ילדים" and "הורה".
+
+## "פעילות" instead of "מניין"
+
+Everywhere in the interface, for every copy, the general word becomes "פעילות" ("היום אין פעילות", "ימי הפעילות", the
+Sheet's menu). "מניין" stays only inside the names of existing activities (the value of the name setting). Settings are
+found by label, so `setup` and the reading code must accept the old labels too.
 
 ## Organizers (gabbai mode)
 
@@ -131,7 +136,7 @@ Wording is neutral: "ילדים" and "הורה". Where only children register, "
   each child. Works on several phones at once, and for a past date as today.
 - A new child: surname, first name, and the parent's name. The parent's name is asked for and may be left empty. No phone.
 - **Waiting for approval:** the list from ילדים לבדיקה, approve or reject.
-- Undoing "גדול מדי" and moving a child to the right parent: in the ילדים tab in this version.
+- **Editing a child:** names, parent, linked phones, "גדול מדי" on or off. A step of its own, after the first three.
 
 ## Hours
 
@@ -160,13 +165,15 @@ put in git, tests or docs.
 
 One step at a time, each with tests, README, help sheet, commit and approval:
 
-1. Settings, tabs, and bringing in the list.
-2. The parent's screen, sending for approval, and the WhatsApp button.
-3. Organizers: child search, new child, approvals.
-4. QR sheets.
-5. Later: children's lists, prizes and lotteries.
+1. Settings, tabs, and bringing in the list. **Done.**
+2. "פעילות" instead of "מניין" in the whole interface.
+3. The parent's screen, sending for approval, and the WhatsApp button.
+4. Organizers: child search, new child, approvals.
+5. Organizers: editing a child in the gabbai tools.
+6. QR sheets.
+7. Later: children's lists, prizes and lotteries.
 
-The first real evening needs steps 1–3 and the usual setup of a new copy (`docs/INSTALL-he.md`).
+The first real evening needs steps 1–4 and the usual setup of a new copy (`docs/INSTALL-he.md`).
 
 ## Left to the builder
 

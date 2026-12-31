@@ -1135,4 +1135,72 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('person calendar OK');
 }
 
+// ---------- Children: who registers, the children's tabs, arranging a pasted list ----------
+{
+  const envC = makeEnv(), C = envC.ctx;
+  C.setup();
+  const tab = n => envC.ss.getSheetByName(n), k = envC.props.KIOSK_KEY;
+  const st = tab('הגדרות'), rowOf = l => st.data.findIndex(x => x[0] === l) + 1;
+  const set = (l, v) => envC.userEdit('הגדרות', 'B' + rowOf(l), v), now = () => C.readSettings_(envC.ss, 'Asia/Jerusalem');
+  const W = (fn, ...a) => { C.__webContext = true; try { return noDates(C[fn](k, ...a)); } finally { C.__webContext = false; } };
+  // the default is an adults-only copy, with nothing new in it but the two rows at the end
+  assert.equal(st.data[rowOf('מי נרשם') - 1][1], 'מבוגרים'); assert(rowOf('מי נרשם') > rowOf('פרס ההגרלה')); assert(rowOf('קישור לקבוצת הוואטסאפ') > rowOf('מי נרשם'));
+  assert.equal(now().adults, true); assert.equal(now().kids, false); assert.equal(now().waGroup, '');
+  ['ילדים', 'נוכחות ילדים', 'ילדים לבדיקה'].forEach(n => assert.equal(tab(n), null, n));
+  // values in the sheet
+  for (const [v, adults, kids] of [['ילדים', false, true], ['מבוגרים וילדים', true, true], ['ילדים ומבוגרים', true, true], ['', true, false], ['לא ברור', true, false], ['מבוגרים', true, false]]) {
+    set('מי נרשם', v); assert.deepEqual([now().adults, now().kids], [adults, kids], v);
+  }
+  set('קישור לקבוצת הוואטסאפ', 'https://example.com/x'); assert.equal(now().waGroup, '', 'not a WhatsApp group: no button');
+  set('קישור לקבוצת הוואטסאפ', ' https://chat.whatsapp.com/TestGroup123?mode=x '); assert.equal(now().waGroup, 'https://chat.whatsapp.com/TestGroup123?mode=x');
+  // the tools page: checked, saved, and the tabs are made
+  const s = C.kioskLogin(k, C.gabbaiPin_()).token, g = W('gabbaiSettings', s);
+  assert.equal(g.who, 'adults');
+  const save = d => W('gabbaiSaveSettings', s, Object.assign({}, g, d));
+  assert.throws(() => save({ waGroup: 'https://example.com/x' }), /וואטסאפ/); assert.throws(() => save({ who: 'x' }), /מי נרשם/);
+  assert.equal(tab('ילדים'), null, 'nothing saved');
+  const old = Object.assign({}, g); delete old.who; delete old.waGroup;                                  // a page from before the update
+  assert.equal(W('gabbaiSaveSettings', s, old).waGroup, 'https://chat.whatsapp.com/TestGroup123?mode=x', 'left out = unchanged');
+  let r = save({ who: 'both', waGroup: '' });
+  assert.equal(r.who, 'both'); assert.equal(r.waGroup, ''); assert.equal(st.data[rowOf('מי נרשם') - 1][1], 'מבוגרים וילדים');
+  assert.equal(tab('ילדים').data[0].slice(0, 4).join('|'), 'מזהה|שם משפחה|שם הילד|שם ההורה'); assert(tab('נוכחות ילדים') && tab('ילדים לבדיקה'));
+
+  // a pasted list: surname, child, parent
+  const kids = tab('ילדים');
+  assert.equal(C.arrangeKids_(envC.ss, true).total, 0, 'an empty list');
+  const paste = [['ישראלי', ' שמעון ', 'ראובן'], ['ישראלי', 'לוי', 'ראובן'], ['ישראלי', 'שמעון', 'ראובן'], ['לדוגמה', '?', 'יוסף'], ['לדוגמה', 'גד', ''],
+                 ['', '', ''], ['לדוגמה', 'אשר  דן', '.'], ['', 'נפתלי', 'יוסף'], ['ישראלי', 'שמעון', 'יעקב']];
+  paste.forEach((p, i) => p.forEach((v, j) => kids.set(i + 2, j + 2, v)));
+  kids.set(3, 12, 'הערה של המארגן');                                                                    // the organizer's own column
+  r = C.arrangeKids_(envC.ss, false);
+  assert.deepEqual([r.total, r.added, r.duplicates, r.removed, r.noChild, r.noParent, r.noLast], [7, 6, 1, 0, 1, 2, 1]);
+  assert.equal(kids.data[3][0], '', 'a duplicate gets no ID while it waits for the answer');
+  r = C.arrangeKids_(envC.ss, true);
+  assert.deepEqual([r.total, r.added, r.duplicates, r.removed], [6, 0, 1, 1]);
+  const list = () => kids.data.slice(1).filter(x => x[2]).map(x => [x[0], x[1], x[2], x[3]].join(','));
+  assert.deepEqual(list(), ['C001,ישראלי,שמעון,ראובן', 'C002,ישראלי,לוי,ראובן', ',לדוגמה,?,יוסף', 'C003,לדוגמה,גד,', 'C004,לדוגמה,אשר דן,.', 'C005,,נפתלי,יוסף', 'C006,ישראלי,שמעון,יעקב']);
+  assert.equal(kids.data[2][11], 'הערה של המארגן', 'the row is kept whole');
+  assert(kids.data[1][7], 'the date added');
+  // again: nothing changes, and an ID is never reused after a row is deleted by hand
+  assert.deepEqual([C.arrangeKids_(envC.ss, true).added, list().length], [0, 7]);
+  kids.deleteRow(kids.getLastRow()); kids.set(kids.getLastRow() + 1, 3, 'זבולון'); C.arrangeKids_(envC.ss, true);
+  assert(list().pop().startsWith('C007,'));
+  // of two equal rows the one in use stays, wherever it is; two rows in use are only reported
+  const add = (id, phone) => { const n = kids.getLastRow() + 1; [id, 'כפול', 'יששכר', 'דוד', phone].forEach((v, j) => kids.set(n, j + 1, v)); };
+  add('', ''); add('C050', '0521111111');
+  r = C.arrangeKids_(envC.ss, true); assert.deepEqual([r.removed, list().filter(x => /כפול/.test(x)).join()], [1, 'C050,כפול,יששכר,דוד']);
+  add('C051', ''); tab('נוכחות ילדים').set(2, 2, 'C051');
+  r = C.arrangeKids_(envC.ss, true); assert.deepEqual([r.removed, r.inUse], [0, 1]); assert.equal(list().filter(x => /כפול/.test(x)).length, 2);
+  add('', ''); C.arrangeKids_(envC.ss, true); kids.set(kids.getLastRow() + 1, 3, 'חדש'); C.arrangeKids_(envC.ss, true); assert(list().pop().startsWith('C052,'), 'after the highest ID in the sheet');
+
+  // the menu: asks before removing
+  add('', ''); const n = kids.getLastRow(), ui = envC.ctx.SpreadsheetApp.getUi();
+  ui.nextAlert = 'NO'; C.menuArrangeKids(); assert.equal(kids.getLastRow(), n);
+  ui.nextAlert = 'YES'; C.menuArrangeKids(); assert.equal(kids.getLastRow(), n - 1); ui.nextAlert = '';
+  // setup again keeps the settings and the list; the adults' sheets hold no child
+  const before = JSON.stringify(kids.data); C.setup(); assert.equal(JSON.stringify(kids.data), before); assert.equal(now().kids, true);
+  assert.equal(tab('אנשים').getLastRow(), 1); assert.equal(tab('נוכחות').getLastRow(), 1);
+  console.log('children: settings, tabs, pasted list OK');
+}
+
 console.log('\nALL OK');

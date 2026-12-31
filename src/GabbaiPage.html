@@ -242,6 +242,7 @@ window.onerror = function (msg, src, line) {
   <div id="settingsNote"></div>
   <div class="card">
     <label class="field"><span>שם המניין</span><input id="setName" type="text" maxlength="60"></label>
+    <div class="row"><label>מי נרשם <select id="setWho"><option value="adults">מבוגרים</option><option value="kids">ילדים</option><option value="both">מבוגרים וילדים</option></select></label></div>
     <div class="field"><span>ימי המניין</span>
       <div class="row" id="setDays" style="margin-top:4px"></div>
       <small class="g-meta">רק בימים אלה יש רישום, והם נספרים באחוזים. מוצאי שבת — רק אם מסמנים.</small></div>
@@ -262,6 +263,7 @@ window.onerror = function (msg, src, line) {
         <label>טלפון <input id="setGPhone" type="tel" dir="ltr" maxlength="20" placeholder="לא חובה" style="width:150px"></label>
       </div>
       <small class="g-meta">ריק = בדף יופיעו רק פרטי המפתח.</small></div>
+    <label class="field"><span>קישור לקבוצת הוואטסאפ</span><input id="setWaGroup" type="url" dir="ltr" maxlength="200" placeholder="https://chat.whatsapp.com/…"></label>
     <p class="g-meta"><b>0 = כבוי:</b> אחוז 0 מכבה את ההגרלה או את הדוח לרבי. הכלי נשאר ברשימה ומסומן "כבוי"; כדי להפעיל שוב — כותבים אחוז גדול מ-0.</p>
     <button class="btn primary" id="setSave" type="button">שמירה</button>
     <p class="g-meta" style="margin-top:10px">מחוץ לשעות הרישום אפשר לרשום רק במצב גבאי. השינויים נשמרים בגיליון "הגדרות".</p>

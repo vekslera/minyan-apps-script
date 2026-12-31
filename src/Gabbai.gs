@@ -91,12 +91,12 @@ function settingsForPage_() {
   const ss = SpreadsheetApp.getActive(), tz = ss.getSpreadsheetTimeZone();
   const s = readSettings_(ss, tz);
   return { name: s.name, from: s.from, to: s.to, start: s.start, end: s.end, threshold: s.threshold, rebbe: s.rebbe, days: s.days,
-           gabbaiName: s.gabbaiName, gabbaiPhone: s.gabbaiPhone, prize: s.prize,
+           gabbaiName: s.gabbaiName, gabbaiPhone: s.gabbaiPhone, prize: s.prize, who: s.who, waGroup: s.waGroup,
            excluded: Array.from(s.excluded).sort(), today: todayKey_(tz) };
 }
 function gabbaiSettings(key, session) { checkSession_(key, session); return settingsForPage_(); }
 
-/** d = {name, days, from, to, start, end, threshold, rebbe, gabbaiName, gabbaiPhone, prize}. Checks everything first; saves all or nothing. */
+/** d = {name, days, from, to, start, end, threshold, rebbe, gabbaiName, gabbaiPhone, prize, who, waGroup}. Checks everything first; saves all or nothing. */
 function gabbaiSaveSettings(key, session, d) {
   checkSession_(key, session);
   d = d || {};
@@ -124,7 +124,7 @@ function gabbaiSaveSettings(key, session, d) {
     if (!validPhone_(p)) throw new Error('טלפון הגבאי אינו תקין');
     gPhone = fmtPhone_(p);
   }
-  const v = {};
+  const v = kidsSettingsToSave_(d);                            // Children.gs: who registers, the WhatsApp group
   if (days) v[SET.DAYS] = fmtDays_(days);
   if (gName !== null) v[SET.GNAME] = gName;
   if (gPhone !== null) v[SET.GPHONE] = gPhone;
@@ -135,7 +135,7 @@ function gabbaiSaveSettings(key, session, d) {
   }
   v[SET.NAME] = name; v[SET.FROM] = fmtHour_(from); v[SET.TO] = fmtHour_(to); v[SET.PCT] = Math.round(thr * 10) / 10; v[SET.REBBE] = Math.round(reb * 10) / 10;
   v[SET.START] = keyToDate_(start, tz); v[SET.END] = keyToDate_(end, tz);
-  withLock_(() => { textFormatHours_(); setSettings_(v); });
+  withLock_(() => { textFormatHours_(); setSettings_(v); const ss = SpreadsheetApp.getActive(); ensureKidsSheets_(ss, readSettings_(ss, tz)); });
   return settingsForPage_();
 }
 
