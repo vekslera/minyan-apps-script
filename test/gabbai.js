@@ -258,8 +258,9 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
   const sNow = G.readSettings_(env.ss, 'Asia/Jerusalem');
   assert.equal(sNow.from, 8.5); assert.equal(sNow.to, 11); assert.equal(sNow.rebbe, 30);
   assert(/מ-8:30 עד 11:00/.test(await p.textContent('#settingsNote'))); assert.equal(sNow.threshold, 70); assert.equal(sNow.name, 'מניין סטיינבך');
-  // minyan weekdays: six boxes, at least one, Sunday–Thursday saved as letters
+  // minyan weekdays: seven boxes (Shabbat off by default), at least one, Sunday–Thursday saved as letters
   assert.equal(await p.$$eval('.dayBox:checked', b => b.length), 6, 'Sunday–Friday by default');
+  assert.equal(await p.$$eval('.dayBox', b => b.length), 7); assert(!(await (await p.$$('.dayBox'))[6].isChecked()), 'Shabbat off by default');
   for (const b of await p.$$('.dayBox')) await b.uncheck();
   await p.click('#setSave'); await p.waitForTimeout(200);
   assert(/לפחות יום מניין אחד/.test(await p.textContent('#settingsNote')), 'at least one day, checked in the page');
@@ -271,6 +272,11 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
   await p.screenshot({ path: 'test/shots/g13-phone-days.png', fullPage: true });
   await (await p.$$('.dayBox'))[5].check(); await p.click('#setSave'); await p.waitForTimeout(400);
   assert.equal(G.readSettings_(env.ss, 'Asia/Jerusalem').days.length, 6);
+  await (await p.$$('.dayBox'))[6].check(); await p.click('#setSave'); await p.waitForTimeout(400);
+  assert(/ימי מניין: א׳–שבת/.test(await p.textContent('#settingsNote')), await p.textContent('#settingsNote'));
+  assert(!(await overflow(p)), 'seven days fit on a phone');
+  await p.screenshot({ path: 'test/shots/g13-phone-shabbat.png', fullPage: true });
+  await (await p.$$('.dayBox'))[6].uncheck(); await p.click('#setSave'); await p.waitForTimeout(400);
   const nm = G.addDays_(today, 1);
   await p.fill('#noMinyanDate', nm); await p.click('#noMinyanAdd'); await p.waitForTimeout(400);
   assert(G.readSettings_(env.ss, 'Asia/Jerusalem').excluded.has(nm));

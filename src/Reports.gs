@@ -117,7 +117,7 @@ function menuRebbe() {
   showReportText_(ctx, rebbeReport_(ctx).text, 'דוח לרבי — טקסט להדבקה בוואטסאפ', true);
 }
 
-/** Minyan days = Sunday–Friday in the range, up to today, minus the "no minyan" dates. */
+/** Minyan days = the minyan's weekdays in the range, up to today, minus the "no minyan" dates. */
 function computeStats_(ctx, startKey, endKey) {
   const today = todayKey_(ctx.tz);
   const last = endKey < today ? endKey : today;

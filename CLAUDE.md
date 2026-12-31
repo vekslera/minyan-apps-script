@@ -88,7 +88,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
 - The gabbai code: document properties only (`GABBAI_PIN`) — never in the Sheet, never in git.
 - Thresholds: lottery and report to the Rebbe (default 25); **0 = switched off** (tool stays visible, marked
   "כבוי", in the tools and in the Sheet menu). Hours are text in half-hour steps (`8:30`).
-- Minyan weekdays (`ימי המניין`, Hebrew letters, default `א ב ג ד ה ו`): `s.days` = weekday numbers 0–5. A day
+- Minyan weekdays (`ימי המניין`, Hebrew letters, default `א ב ג ד ה ו`; Shabbat = `ש`, only when chosen): `s.days` = weekday numbers 0–6. A day
   counts when `isMinyanDay_` (a minyan weekday, not in column E); registration, gabbai mode and the import refuse
   other weekdays. Before `s.start` (`periodNotStarted_`) and after `s.end` (`periodEnded_`)
   registration is closed, in gabbai mode too for dates outside the period; the review list and the import stay open.

@@ -85,8 +85,7 @@ function kioskSubmit_(key, d) {
     if (ended) return fail('תקופת הרישום הסתיימה ב-' + ended + (gabbai ? '. תקופה חדשה: כלי גבאי ← הגדרות' : ''));
     const opens = periodNotStarted_(s, date);
     if (opens) return fail(gabbai ? 'התאריך לפני תחילת התקופה (' + opens + '). שינוי התקופה: כלי גבאי ← הגדרות' : 'הרישום ייפתח ב-' + opens);
-    if (dow_(date) === 6) return fail('אין רישום בשבת');
-    if (s.days.indexOf(dow_(date)) < 0) return fail((date === today ? 'היום' : 'ביום זה') + ' אין מניין. המניין מתקיים בימים ' + daysLabel_(s.days));
+    if (s.days.indexOf(dow_(date)) < 0) return fail(dow_(date) === 6 ? 'אין רישום בשבת' : (date === today ? 'היום' : 'ביום זה') + ' אין מניין. המניין מתקיים בימים ' + daysLabel_(s.days));
     if (ctx.excluded.has(date)) return fail('תאריך זה מסומן כיום ללא מניין');
     if (!gabbai && !isOpenHour_(s, ctx.tz)) return fail('הרישום פתוח בין השעות ' + fmtHour_(s.from) + ' ל-' + fmtHour_(s.to));
 

@@ -35,7 +35,7 @@ function readSettings_(ss, tz) {
   const num = (x, d) => (x === '' || x == null || isNaN(Number(x))) ? d : Number(x);
   const excluded = new Set(raw.excluded);
   return { name: String(map[SET.NAME] || 'מניין שחרית').trim(), start: toKey_(map[SET.START], tz), end: toKey_(map[SET.END], tz),
-           days: parseDays_(map[SET.DAYS]) || DEFAULT_DAYS.slice(),       // weekdays 0 (Sunday) … 5 (Friday)
+           days: parseDays_(map[SET.DAYS]) || DEFAULT_DAYS.slice(),       // weekdays 0 (Sunday) … 6 (Shabbat, only when chosen)
            gabbaiName: String(map[SET.GNAME] == null ? '' : map[SET.GNAME]).trim(), gabbaiPhone: phoneCell_(map[SET.GPHONE]),
            prize: String(map[SET.PRIZE] == null ? '' : map[SET.PRIZE]).trim(),
            threshold: num(map[SET.PCT], 75), rebbe: num(map[SET.REBBE], 25), from: num(map[SET.FROM], 5), to: num(map[SET.TO], 11),   // hours; 8.5 = 8:30
@@ -201,16 +201,16 @@ function scriptJson_(v) {
 function withMs_(t0, r) { if (r && typeof r === 'object') r._ms = Date.now() - t0; return r; }
 
 function fmtShort_(k) { return k.slice(8, 10) + '/' + k.slice(5, 7); }
-// ---- Minyan weekdays: 0 = Sunday … 5 = Friday (never Shabbat). Written in the sheet as Hebrew letters. ----
-const DAY_LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
+// ---- Minyan weekdays: 0 = Sunday … 6 = Shabbat (only when the gabbai chose it). In the sheet: Hebrew letters. ----
+const DAY_LETTERS = ['א', 'ב', 'ג', 'ד', 'ה', 'ו', 'ש'];
 const DEFAULT_DAYS = [0, 1, 2, 3, 4, 5];
 /** "א ב ג ד ה", "א-ה", "א,ג,ה" → [0, 1, 2, 3, 4] etc.; null when nothing valid is written (→ the default). */
 function parseDays_(v) {
-  const t = String(v == null ? '' : v).replace(/[׳'"]/g, '').trim();
+  const t = String(v == null ? '' : v).replace(/[׳'"]/g, '').replace(/שבת/g, 'ש').trim();
   if (!t) return null;
   const set = new Set();
   t.split(/[\s,]+/).filter(Boolean).forEach(part => {
-    const m = part.match(/^([א-ו])(?:[-–]([א-ו]))?$/);
+    const m = part.match(/^([א-וש])(?:[-–]([א-וש]))?$/);
     if (!m) return;
     const a = DAY_LETTERS.indexOf(m[1]), b = m[2] ? DAY_LETTERS.indexOf(m[2]) : a;
     for (let d = Math.min(a, b); d <= Math.max(a, b); d++) set.add(d);
@@ -222,8 +222,8 @@ function fmtDays_(days) { return days.map(d => DAY_LETTERS[d]).join(' '); }
 /** "א–ה" style label for messages: a run as a range, otherwise the letters. (Also sent to the pages.) */
 function daysLabel_(days) {
   const run = days.every((d, i) => i === 0 || d === days[i - 1] + 1);
-  const L = ['א', 'ב', 'ג', 'ד', 'ה', 'ו'];
-  return run && days.length > 2 ? L[days[0]] + '׳–' + L[days[days.length - 1]] + '׳' : days.map(d => L[d] + '׳').join(', ');
+  const L = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'שבת'];
+  return run && days.length > 2 ? L[days[0]] + '–' + L[days[days.length - 1]] : days.map(d => L[d]).join(', ');
 }
 /** Is this date a minyan day (a minyan weekday and not marked "no minyan")? */
 function isMinyanDay_(s, key) { return s.days.indexOf(dow_(key)) >= 0 && !s.excluded.has(key); }

@@ -25,7 +25,8 @@ function parseImport_(text, defaultDate) {
   const ss = SpreadsheetApp.getActive(), tz = ss.getSpreadsheetTimeZone();
   const today = todayKey_(tz);
   const def = toKey_(defaultDate, tz);
-  const rows = parseWhatsAppLines_(String(text || '').split(/\r?\n/), today);
+  const shabbat = readSettings_(ss, tz).days.indexOf(6) >= 0;
+  const rows = parseWhatsAppLines_(String(text || '').split(/\r?\n/), today, shabbat);
   rows.forEach(r => { if (!r.date) r.date = def; });
 
   const ctx = loadCtx_(ss);
@@ -51,7 +52,7 @@ function queueImport_(rows) {
     (rows || []).forEach(r => {
       const date = toKey_(r.date, ctx.tz), raw = clean_(r.name);
       if (!raw) return;
-      if (!date || dow_(date) === 6 || ctx.settings.days.indexOf(dow_(date)) < 0 || date > today) { rejected++; return; }
+      if (!date || ctx.settings.days.indexOf(dow_(date)) < 0 || date > today) { rejected++; return; }
       const k = date + '|' + norm_(raw);
       if (seen.has(k)) return;
       seen.add(k);

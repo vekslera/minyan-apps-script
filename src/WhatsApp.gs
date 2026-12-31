@@ -3,13 +3,16 @@
 //  Turns pasted WhatsApp text into (date, name) rows.
 // ======================================================================================
 
-/** Lines of pasted WhatsApp text → [{date:'yyyy-mm-dd'|'', name}] */
-function parseWhatsAppLines_(lines, todayKey) {
+/**
+ * Lines of pasted WhatsApp text → [{date:'yyyy-mm-dd'|'', name}]. shabbat = the minyan also meets on Shabbat.
+ * A row dated only by a message sent on Shabbat is marked: shifted (moved to Friday) or onShabbat (left on Shabbat).
+ */
+function parseWhatsAppLines_(lines, todayKey, shabbat) {
   const out = [];
-  let cur = '', shifted = false;
+  let cur = '', shifted = false, onShabbat = false;
   const DATE_RE = /(\d{1,2})[\/.](\d{1,2})(?:[\/.](\d{2,4}))?/;
   const BULLET_RE = /^\s*(?:\d{1,3}\s*[.)\-:]\s*|[-–•*·▪●○◦>]+\s*)/;
-  const DAYWORDS_RE = /(?:^|\s)(?:יום\s+)?(?:[א-ו]['׳]|ראשון|שני|שלישי|רביעי|חמישי|שישי)(?=\s|$|[,:.\-])/g;
+  const DAYWORDS_RE = /(?:^|\s)(?:יום\s+)?(?:[א-ו]['׳]|ראשון|שני|שלישי|רביעי|חמישי|שישי|שבת)(?=\s|$|[,:.\-])/g;
   for (const line of lines) {
     let t = String(line).replace(INVISIBLE_RE, '').replace(EMOJI_RE, '').trim();
     if (!t) continue;
@@ -19,15 +22,15 @@ function parseWhatsAppLines_(lines, todayKey) {
     if (pm) {
       const pd = pm[1].match(DATE_RE);
       const posted = pd ? dmyToKey_(pd[1], pd[2], pd[3], todayKey) : '';
-      // A list posted on Shabbat (usually Motzaei Shabbat) is Friday's list.
-      if (posted) { shifted = dow_(posted) === 6; cur = shifted ? addDays_(posted, -1) : posted; }
+      // A list posted on Shabbat (usually Motzaei Shabbat) is Friday's list, unless the minyan meets on Shabbat too.
+      if (posted) { const sat = dow_(posted) === 6; shifted = sat && !shabbat; onShabbat = sat && !!shabbat; cur = shifted ? addDays_(posted, -1) : posted; }
       t = pm[3].trim();
       if (!t) continue;
     }
     // A Hebrew date ("ח׳ חשוון", "יום ב' כ"ח תשרי") also sets the date.
     const hd = parseHebDate_(t, todayKey);
     if (hd) {
-      cur = hd.key; shifted = false;
+      cur = hd.key; shifted = onShabbat = false;
       t = t.replace(hd.match, ' ').replace(DATE_RE, ' ').replace(DAYWORDS_RE, ' ').replace(/^[\s:,.\-–]+/, '').trim();
       if (!t || !/[A-Za-z\u05D0-\u05EA]{2}/.test(t)) continue;
     }
@@ -36,7 +39,7 @@ function parseWhatsAppLines_(lines, todayKey) {
     if (dm) {
       const k = dmyToKey_(dm[1], dm[2], dm[3], todayKey);
       if (k) {
-        cur = k; shifted = false;
+        cur = k; shifted = onShabbat = false;
         t = t.replace(dm[0], ' ').replace(DAYWORDS_RE, ' ').replace(/^[\s:,.\-–]+/, '').trim();
         if (!t) continue;
       }
@@ -49,7 +52,10 @@ function parseWhatsAppLines_(lines, todayKey) {
       piece = piece.replace(BULLET_RE, '').replace(/[!?:.]+$/, '').trim();
       if (!piece || !/[A-Za-zא-ת]/.test(piece)) continue;
       if (piece.split(/\s+/).length > 4) continue;           // a sentence, not a name
-      out.push(shifted ? { date: cur, name: piece, shifted: true } : { date: cur, name: piece });
+      const row = { date: cur, name: piece };
+      if (shifted) row.shifted = true;
+      if (onShabbat) row.onShabbat = true;
+      out.push(row);
     }
   }
   return out;

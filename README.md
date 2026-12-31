@@ -2,7 +2,7 @@
 
 Built with Google Scripts · By **Alex Veksler** · [vekslera@gmail.com](mailto:vekslera@gmail.com) · +972-52-8353205
 
-A Google Sheet plus Apps Script that tracks attendance at a weekday minyan and runs a lottery for regular attendees.
+A Google Sheet plus Apps Script that tracks attendance at a daily minyan and runs a lottery for regular attendees.
 
 - **Registration page.** A Hebrew page that people open on their own phone or tablet, by scanning a QR code at the shul (or on a shul tablet, if there is one). A person types a phone number (or a surname) and taps "רישום נוכחות".
   - **Location check.** Self-registration must come from the shul. Someone outside is told so, and can retry or send the registration for the gabbai's approval. Coordinates are never stored.
@@ -197,7 +197,7 @@ Then upload it with `clasp push` (route B: just save the file).
 | 10 | רדיוס מותר (מטרים) | Self-registration only within this distance; 40–60 is usually right |
 | 11 | סטיית GPS מותרת (מטרים) | How much GPS inaccuracy is forgiven beyond the radius. Empty = half the radius |
 | 12 | אחוז נוכחות מינימלי לדוח לרבי | Who is included in the report to the Rebbe, e.g. `25` = 25% or more of the minyan days (usually much lower than the lottery threshold). **`0` = no report** (switched off) |
-| 13 | ימי המניין | The weekdays the minyan meets, as Hebrew letters: `א ב ג ד ה ו` (Sunday–Friday, the default) or a range like `א-ה` (Sunday–Thursday). Only these days count toward the percentages, and only on them is registration open (also in gabbai mode and in the WhatsApp import). Shabbat never. Unreadable or empty = Sunday–Friday |
+| 13 | ימי המניין | The weekdays the minyan meets, as Hebrew letters: `א ב ג ד ה ו` (Sunday–Friday, the default) or a range like `א-ה` (Sunday–Thursday). Only these days count toward the percentages, and only on them is registration open (also in gabbai mode and in the WhatsApp import). Shabbat only when chosen: add `ש` (e.g. `א ב ג ד ה ו ש` or `א-ש`), or tick **שבת** in the gabbai tools; it then counts like any other day. Unreadable or empty = Sunday–Friday |
 | 14–15 | שם הגבאי / טלפון הגבאי | Optional. Shown on the printable QR sign as the person to ask when someone can't register. Empty = the sign names only the developer. The phone is kept as text (`050-1234567`) |
 | 16 | חשבון Google של המניין | **Filled in by setup, read-only:** the Google account that owns the Sheet. Editing the cell brings a warning, and a change is put back at once. Information for whoever looks after the minyan; error alerts mention it too |
 | 17 | פרס ההגרלה | Optional. Shown on the printable QR sign: "מבצע!!! הגרלה על …". Empty = "מבצע!!! הגרלה!". Kept as text (so `770$` stays as typed) |
@@ -281,6 +281,7 @@ The **הוראות** tab in the Sheet explains it in Hebrew. In short:
 The same tools are in the Sheet's **מניין** menu:
 
 - **מניין → ייבוא רשימה מוואטסאפ.** Paste the lists from WhatsApp; a date line such as `19/10` or `ח׳ חשוון` starts each day. Check the dates, then confirm the names in the review screen.
+  - A list sent on Shabbat or Motzaei Shabbat with no date of its own is dated Friday. If Shabbat is one of the minyan's days it is dated Shabbat instead. Either way a note asks you to check the date.
 - **מניין → רישומים לבדיקה.** Entries the system wasn't sure about. Pick the right person, confirm or add the phone, and save.
 - **מניין → דוח שבועי / דוח סופי לתקופה.** Each report opens as a new tab, together with a text to paste into WhatsApp: everyone who came, with days out of the minyan days (e.g. `משה כהן — 17/20`). In the period summary, ✓ marks those in the lottery, and the top line says how many days that takes.
 - **מניין → דוח לרבי.** The names of everyone at or above the report threshold (default 25%), by surname, as text for WhatsApp. No new tab. (The exact contents and sending it by e-mail are still to come.)
@@ -321,7 +322,7 @@ A web page with the gabbai's work, for when the Sheet isn't at hand. It needs th
       - When some lines are left out, the content is centered on the page.
     - **How it is made:** the page draws it in the browser (`scripts/gabbai/poster.js`) and makes the PDF with jsPDF from cdnjs, loaded only when the button is pressed. No new Google permission is needed.
     - **Getting it:** **הורדת PDF** downloads `minyan-QR.pdf`, and **שיתוף** appears where the phone can share files. If the download doesn't work, long-press the picture to save it.
-  - **הגדרות** — the gabbai's name and phone (for the QR sign), the minyan's name, the minyan's weekdays (a box per day, Sunday to Friday; at least one), the self-registration hours (half-hour steps: 8:00, 8:30, 9:00 …), the period, the lottery threshold, the report-to-the-Rebbe threshold, and the days without a minyan (add or remove dates). Saved to the הגדרות sheet.
+  - **הגדרות** — the gabbai's name and phone (for the QR sign), the minyan's name, the minyan's weekdays (a box per day, Sunday to Shabbat; at least one; Shabbat is off by default), the self-registration hours (half-hour steps: 8:00, 8:30, 9:00 …), the period, the lottery threshold, the report-to-the-Rebbe threshold, and the days without a minyan (add or remove dates). Saved to the הגדרות sheet.
   - **שינוי קוד גבאי** — asks for the current code; everyone else is logged out of gabbai mode, you stay in.
   - **יציאה** — logs out. After 30 minutes without activity the page logs out by itself.
 - **What stays in the Sheet only:** editing the tabs by hand. Every setting can be changed on the tools page.
