@@ -23,6 +23,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   `HebrewCalendar.gs`, `Utils.gs` (settings, page assembly, cache), `Config.gs`, `Setup.gs` (menu, setup, help sheet),
   `Notify.gs` (email alerts + daily check + test alert; owns `doGet`, which wraps `doGet_` in `Kiosk.gs`),
   `Account.gs` (the read-only הגדרות row with the owner's Google account; `ACCOUNT` property; onEdit puts it back),
+  `PersonDays.gs` + `scripts/gabbai/person.js` (one person's calendar; saves a batch of ticks, unticking deletes rows),
   `HebrewColumn.gs` (the Hebrew date, last column of נוכחות; sheets are read by position, so new columns go at the end).
 - `*Page.html` / `*Dialog.html` — pages. `scripts/**/*.js` — browser code. `styles/tools.html` — shared CSS.
 - One implementation per feature, thin wrappers per surface (Sheet menu / dialogs vs. web tools).

@@ -52,6 +52,22 @@ a.btn{text-decoration:none;display:inline-block}
 #posterImg{display:block;width:100%;max-width:340px;margin:0 auto 6px;border:1px solid var(--line);box-shadow:0 2px 8px rgba(0,0,0,.12)}
 #posterBox .actions{justify-content:center}
 .mobile-only{display:none}
+#personList{display:flex;flex-wrap:wrap;gap:6px}
+#personList p{margin:0}
+#personCal{max-width:520px}
+.calNav{display:flex;align-items:center;justify-content:space-between;gap:8px;margin:12px 0 8px}
+.calNav b{text-align:center}
+.calNav small{display:block;font-weight:600;color:var(--muted)}
+#calGrid{display:grid;grid-template-columns:repeat(7,minmax(0,1fr));gap:4px}
+.calH{text-align:center;font-size:13px;font-weight:700;color:var(--muted)}
+.day{position:relative;font:inherit;color:var(--ink);background:#fff;border:1px solid var(--line);border-radius:9px;min-height:54px;padding:3px 0;cursor:pointer;display:flex;flex-direction:column;align-items:center;line-height:1.15}
+.day small{font-size:11px;color:var(--muted)}
+.day i{font-style:normal;font-weight:800;color:var(--ok);height:16px}
+.day.on{background:var(--ok-bg);border-color:#a8d8bf}
+.day:disabled{cursor:default;opacity:.6}
+.day.none{background:var(--soft);border-style:dashed}
+.day.today{outline:2px solid var(--accent);outline-offset:-1px}
+.day.changed{border:2px solid var(--warn)}
 @media (max-width:640px){
   .mobile-only{display:block}
   .tiles{grid-template-columns:1fr 1fr}
@@ -99,6 +115,7 @@ window.onerror = function (msg, src, line) {
     <button class="tile" type="button" data-go="final">סיכום התקופה<small>מי משתתף בהגרלה</small></button>
     <button class="tile" type="button" data-go="rebbe">דוח לרבי<small>רשימת השמות לדוח</small></button>
     <button class="tile" type="button" data-go="draw">הגרלה<small>הגרלת זוכה בין המשתתפים</small></button>
+    <button class="tile" type="button" data-go="person">נוכחות לפי אדם<small>לוח חודשי, הוספה והסרה של ימים</small></button>
     <button class="tile" type="button" data-go="dups">כפילויות<small>אנשים שנרשמו פעמיים</small></button>
     <button class="tile" type="button" data-go="link">קישור ו-QR<small>הקישור לדף הרישום</small></button>
     <button class="tile" type="button" data-go="shul">מיקום בית הכנסת<small>מרכז, רדיוס ובדיקת מרחק</small></button>
@@ -162,6 +179,25 @@ window.onerror = function (msg, src, line) {
 <section class="view" id="v-draw" hidden>
   <div id="drawNote"></div>
   <div class="card" id="drawBox"><div class="empty">טוען…</div></div>
+</section>
+
+<section class="view" id="v-person" hidden>
+  <div id="personNote"></div>
+  <div class="card">
+    <label class="field"><span>חיפוש אדם</span><input id="personSearch" type="text" autocomplete="off" placeholder="שם פרטי או שם משפחה"></label>
+    <div id="personList"></div>
+  </div>
+  <div class="card" id="personCal" hidden>
+    <b id="personName" style="font-size:19px"></b>
+    <div class="g-meta" id="personStats" style="font-size:15px"></div>
+    <div class="calNav">
+      <button class="btn" id="calPrev" type="button" aria-label="החודש הקודם">→</button>
+      <b id="calTitle"></b>
+      <button class="btn" id="calNext" type="button" aria-label="החודש הבא">←</button>
+    </div>
+    <div id="calGrid"></div>
+    <p class="g-meta" style="margin-top:10px">לחיצה על יום שעבר מסמנת או מבטלת נוכחות. השינויים נשמרים רק בלחיצה על "שמירה". ימים אפורים אינם ימי מניין. את היום רושמים בדף הרישום.</p>
+  </div>
 </section>
 
 <section class="view" id="v-dups" hidden>
@@ -270,6 +306,7 @@ var API = { prefix: 'gabbai', auth: function () { return [KEY, S.session]; } };
 <script data-include="scripts/gabbai/reports.js"></script>
 <script data-include="scripts/gabbai/draw.js"></script>
 <script data-include="scripts/gabbai/duplicates.js"></script>
+<script data-include="scripts/gabbai/person.js"></script>
 <script data-include="scripts/gabbai/link.js"></script>
 <script data-include="scripts/gabbai/poster.js"></script>
 <script data-include="scripts/gabbai/pin.js"></script>

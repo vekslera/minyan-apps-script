@@ -303,6 +303,34 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
   env.userEdit('הגדרות', 'B6', 0); env.userEdit('הגדרות', 'B7', 24);   // back to "open all day" for the rest
   await p.close(); await sctx.close();
 
+  // ---------- one person's calendar, on a phone ----------
+  {
+    const cctx = await browser.newContext({ userAgent: IPHONE, hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
+    p = await open(cctx);
+    await p.fill('#pin', 'testcode9'); await p.click('#loginBtn'); await p.waitForTimeout(400);
+    await tile(p, 'person');
+    await p.fill('#personSearch', 'אין כזה'); assert(/לא נמצא/.test(await p.textContent('#personList')));
+    await p.fill('#personSearch', 'משה כה'); await p.click('.personPick'); await p.waitForTimeout(400);
+    assert.equal(await p.textContent('#personName'), 'משה כהן');
+    const stats = async () => Number((await p.textContent('#personStats')).split(' ')[0]), n0 = await stats();
+    const s0 = G.readSettings_(env.ss, 'Asia/Jerusalem'), target = past.find(d => d >= s0.start && G.isMinyanDay_(s0, d));
+    const has = () => G.loadCtx_(env.ss).attKeys.has(target + '|P001'), was = has(), cell = '.day[data-k="' + target + '"]';
+    if (target.slice(0, 7) !== today.slice(0, 7)) await p.click('#calPrev');
+    assert(!(await p.isVisible('#bar')), 'nothing to save yet');
+    await p.click(cell); assert.equal(await stats(), n0 + (was ? -1 : 1), 'the total follows the tap');
+    assert.equal(has(), was, 'not saved yet'); assert(await p.isVisible('#bar'));
+    assert(!(await overflow(p)), 'calendar fits the phone');
+    await p.screenshot({ path: 'test/shots/g15-phone-person.png', fullPage: true });
+    await p.click(cell); assert.equal(await stats(), n0, 'a second tap undoes'); assert(!(await p.isVisible('#bar')));
+    await p.click(cell); await p.click('#back'); assert(await p.isVisible('#v-person'), 'unsaved: the first tap warns'); assert(/לא נשמרו/.test(await p.textContent('#personNote')));
+    await p.click('#barBtn'); await p.waitForTimeout(400);
+    assert(/נשמר/.test(await p.textContent('#personNote'))); assert.equal(has(), !was); assert(!(await p.isVisible('#bar')));
+    await p.click(cell); await p.click('#barBtn'); await p.waitForTimeout(400); assert.equal(has(), was, 'and back');
+    if (await p.$('.day[data-k="' + today + '"]')) assert(await p.isDisabled('.day[data-k="' + today + '"]'), 'today is not changed here');
+    await p.click('#back'); await p.waitForTimeout(300); assert(await p.isVisible('#v-home'));
+    await p.close(); await cctx.close();
+  }
+
   // ---------- phone ----------
   const phone = await browser.newContext({ userAgent: IPHONE, hasTouch: true, isMobile: true, viewport: { width: 390, height: 780 } });
   p = await open(phone);
@@ -318,7 +346,7 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
   await p.click('#barBtn'); await p.waitForTimeout(500);
   assert(!(await overflow(p)), 'review fits the phone');
   await p.screenshot({ path: 'test/shots/g9-phone-review.png', fullPage: true });
-  for (const v of ['weekly', 'final', 'rebbe', 'draw', 'dups', 'link', 'shul', 'settings', 'pin']) {
+  for (const v of ['weekly', 'final', 'rebbe', 'draw', 'person', 'dups', 'link', 'shul', 'settings', 'pin']) {
     await p.click('#back'); await p.waitForTimeout(200); await tile(p, v);
     if (v === 'weekly') { await p.click('#weeklyBtn'); await p.waitForTimeout(300); }
     assert(!(await overflow(p)), v + ' fits the phone');

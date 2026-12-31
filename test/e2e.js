@@ -1096,4 +1096,43 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('closed on Yom Tov OK');
 }
 
+// ---------- One person's attendance calendar (gabbai tools) ----------
+{
+  const envA = makeEnv(), A = envA.ctx, tz = 'Asia/Jerusalem';
+  A.setup();
+  const sh = envA.ss.getSheetByName('הגדרות'), att = envA.ss.getSheetByName('נוכחות'), k = envA.props.KIOSK_KEY;
+  const set = (label, v) => envA.userEdit('הגדרות', 'B' + (sh.data.findIndex(x => x[0] === label) + 1), v);
+  const W = (fn, ...a) => { A.__webContext = true; try { return noDates(A[fn](k, ...a)); } finally { A.__webContext = false; } };
+  envA.now.offsetMs = Date.parse('2026-11-18T09:00:00Z') - Date.now();                    // a Wednesday
+  set('תחילת התקופה', A.keyToDate_('2026-11-08', tz)); set('סוף התקופה', A.keyToDate_('2026-12-10', tz)); envA.userEdit('הגדרות', 'E2', A.keyToDate_('2026-11-12', tz));
+  const s = A.kioskLogin(k, A.gabbaiPin_()).token;
+  const reg = (phone, first, last, date) => assert.equal(A.kioskSubmit(k, { session: s, phone: phone, first: first, last: last, date: date }).ok, true);
+  ['2026-11-08', '2026-11-09', '2026-11-10'].forEach(d => { reg('0521111111', 'משה', 'כהן', d); reg('0522222222', 'דוד', 'לוי', d); });
+  assert.throws(() => W('gabbaiPeople', 'x'), /כניסה מחדש/); assert.throws(() => W('gabbaiPersonDays', 'x', 'P001'), /כניסה מחדש/); assert.throws(() => W('gabbaiSavePersonDays', 'x', 'P001', []), /כניסה מחדש/);
+  assert.deepEqual(Array.from(W('gabbaiPeople', s), p => p.name + p.hint), ['משה כהן111', 'דוד לוי222'], 'by surname; not the whole phone');
+  let d = W('gabbaiPersonDays', s, 'P001');
+  const on = x => Array.from(x.days).filter(q => q.on).map(q => q.k.slice(5)).join(' '), day = (x, q) => x.days.find(z => z.k === q);
+  assert.equal(d.name, 'משה כהן'); assert.equal(d.days.length, 33); assert.equal(on(d), '11-08 11-09 11-10');
+  assert.equal(day(d, '2026-11-08').heb + ' ' + day(d, '2026-11-08').month, 'כ״ח חשוון');
+  const open = q => day(d, q).open;
+  assert.deepEqual(['2026-11-11', '2026-11-12', '2026-11-14', '2026-11-17', '2026-11-18', '2026-11-19'].map(open), [true, false, false, true, false, false], 'not: no-minyan date, Shabbat, today, future');
+  // tick two, untick one, in one call; the other person's rows stay
+  const levi = () => JSON.stringify(att.data.filter(r => r[1] === 'P002')), before = levi(), n = att.getLastRow();
+  d = W('gabbaiSavePersonDays', s, 'P001', [{ date: '2026-11-11', on: true }, { date: '2026-11-09', on: false }, { date: '2026-11-13', on: true }]);
+  assert.deepEqual([d.added, d.removed], [2, 1]); assert.equal(on(d), '11-08 11-10 11-11 11-13'); assert.equal(on(W('gabbaiPersonDays', s, 'P001')), on(d), 'the same after reading the sheet again');
+  assert.equal(att.getLastRow(), n + 1); assert.equal(levi(), before);
+  const row = att.data[att.data.length - 1]; assert.equal(row[3], 'גבאי'); assert.equal(row[4], 'סומן בלוח הנוכחות'); assert.equal(row[6], A.hebDateStr_('2026-11-13'));
+  // already so: nothing doubled, nothing lost
+  d = W('gabbaiSavePersonDays', s, 'P001', [{ date: '2026-11-11', on: true }, { date: '2026-11-09', on: false }]);
+  assert.deepEqual([d.added, d.removed], [0, 0]); assert.equal(att.getLastRow(), n + 1);
+  // refused as a whole: today, future, no minyan, outside the period, unknown person
+  for (const bad of ['2026-11-18', '2026-11-19', '2026-11-12', '2026-11-14', '2026-11-05', 'x']) {
+    assert.throws(() => W('gabbaiSavePersonDays', s, 'P001', [{ date: '2026-11-08', on: false }, { date: bad, on: true }]), /אי אפשר לשנות/, bad);
+  }
+  assert.throws(() => W('gabbaiSavePersonDays', s, 'P999', []), /לא נמצא/); assert.equal(on(W('gabbaiPersonDays', s, 'P001')), '11-08 11-10 11-11 11-13');
+  // the reports agree
+  assert.equal(A.computeStats_(A.loadCtx_(envA.ss), '2026-11-08', '2026-12-10').rows.find(r => r.person.id === 'P001').count, 4);
+  console.log('person calendar OK');
+}
+
 console.log('\nALL OK');

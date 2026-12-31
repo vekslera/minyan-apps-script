@@ -101,7 +101,7 @@ clasp login                # opens a browser: choose the minyan account and allo
 **Push:**
 
 ```bash
-clasp status      # lists what will be uploaded from src/: 20 .gs files, 7 .html files (one in styles/), 28 scripts/…/*.js files, appsscript.json
+clasp status      # lists what will be uploaded from src/: 21 .gs files, 7 .html files (one in styles/), 29 scripts/…/*.js files, appsscript.json
 clasp push -f     # -f overwrites the project's manifest without asking
 ```
 
@@ -113,13 +113,13 @@ clasp push -f     # -f overwrites the project's manifest without asking
 In the script editor (all the files are in the `src/` folder):
 
 1. Click the default file **`Code.gs`** → ⋮ → **Rename / שינוי שם** → `Setup`. Replace its content with the content of `Setup.gs`.
-2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `HebrewColumn`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `Poster`, `Reports`, `Shabbat`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
+2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `HebrewColumn`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `PersonDays`, `Poster`, `Reports`, `Shabbat`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
 3. For each `.html` file: **+ → HTML**. Type the name **exactly**, without `.html`: `KioskPage`, `GabbaiPage`, `AdminPage`, `LinkDialog`, `ReportTextDialog`, `BadLinkPage`, then paste. Also `styles/tools` (from `styles/tools.html`, slash included).
-4. For each file in the `scripts` folder: also **+ → HTML** (not Script). Type its path **without `.js`**, slashes included, e.g. `scripts/kiosk/main`. Paste the file's content as it is. All 28 files:
+4. For each file in the `scripts` folder: also **+ → HTML** (not Script). Type its path **without `.js`**, slashes included, e.g. `scripts/kiosk/main`. Paste the file's content as it is. All 29 files:
    `scripts/common/dom`, `scripts/common/clipboard`, `scripts/common/timing`, `scripts/common/report`,
    `scripts/kiosk/helpers`, `scripts/kiosk/deviceDetection`, `scripts/kiosk/hebrewDate`, `scripts/kiosk/lookup`, `scripts/kiosk/registration`, `scripts/kiosk/gabbaiMode`, `scripts/kiosk/myPhone`, `scripts/kiosk/location`, `scripts/kiosk/main`,
    `scripts/admin/helpers`, `scripts/admin/import`, `scripts/admin/review`, `scripts/admin/main`,
-   `scripts/gabbai/main`, `scripts/gabbai/reports`, `scripts/gabbai/draw`, `scripts/gabbai/duplicates`, `scripts/gabbai/link`, `scripts/gabbai/poster`, `scripts/gabbai/shul`, `scripts/gabbai/settings`, `scripts/gabbai/pin`,
+   `scripts/gabbai/main`, `scripts/gabbai/reports`, `scripts/gabbai/draw`, `scripts/gabbai/duplicates`, `scripts/gabbai/person`, `scripts/gabbai/link`, `scripts/gabbai/poster`, `scripts/gabbai/shul`, `scripts/gabbai/settings`, `scripts/gabbai/pin`,
    `scripts/dialogs/linkDialog`, `scripts/dialogs/reportText`.
 5. No `Secrets` file is needed: the page address is pasted in **מניין → כתובת דף הרישום (הדבקה)**, and everything else is configured in the הגדרות sheet and on the gabbai tools page.
 6. The manifest: **Project Settings / הגדרות הפרויקט** (⚙) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace its content with the content of `src/appsscript.json`. It sets the time zone (Israel) and how the page is published.
@@ -321,6 +321,11 @@ A web page with the gabbai's work, for when the Sheet isn't at hand. It needs th
   - **דוח שבועי** (choose the last day) and **סיכום התקופה** — the report tab is written in the Sheet, and the page shows the WhatsApp text with **העתקה** and **שליחה בוואטסאפ**.
   - **דוח לרבי** — the name list for the report to the Rebbe, with **העתקה** and **שליחה בוואטסאפ**. Its threshold is set on the **הגדרות** screen.
   - **הגרלה** — shows who takes part, warns about entries still waiting for review and about an earlier draw, and asks for a second tap before drawing. The draw is logged in **הגרלות**.
+  - **נוכחות לפי אדם** — one person's attendance on a monthly calendar.
+    - Type part of a name and choose the person. The calendar shows the period, month by month, with the Hebrew dates, a ✓ on each day of attendance, and the total ("17 מתוך 20 ימי מניין").
+    - Tap a past day to tick or untick it, then **שמירה**. Nothing changes before that; leaving with unsaved changes asks for a second tap.
+    - Only past minyan days within the period can be changed. Days without a minyan are grey; today is registered on the registration page.
+    - A ticked day is a normal row in נוכחות (source `גבאי`, "סומן בלוח הנוכחות"). Unticking **deletes** that day's row; ticking it again doesn't bring back who registered it and when.
   - **כפילויות** — pairs that look like one person. Tick "למזג" and choose which record to keep (the one with more days is preselected); attendance moves to it.
   - **קישור ו-QR** — the registration link with a QR code, copy and share, and **דף QR להדפסה (PDF)**: an A4 sign to print and hang in the shul, or to send.
     - **On the sign**, top to bottom:
@@ -445,6 +450,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `HebrewCalendar.gs` | Hebrew calendar arithmetic, gematria, Hebrew-date parsing |
 | `HebrewColumn.gs` | The Hebrew-date column of the נוכחות sheet: its text for new rows, and filling older rows in setup |
 | `Reports.gs` | Weekly and final reports, lottery draw (shared by the Sheet menu and the tools page) |
+| `PersonDays.gs` | One person's attendance calendar on the gabbai tools page: reading the days, adding and removing them |
 | `Duplicates.gs` | Finding and merging duplicate people (shared by the Sheet menu and the tools page) |
 | `Utils.gs` | Dates, settings, keys, private-settings loader, small helpers |
 | `Account.gs` | The read-only row with the minyan's Google account (filled in by setup, put back if edited) |
@@ -458,7 +464,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `scripts/common/dom.js`, `clipboard.js`, `timing.js`, `report.js` | Browser helpers shared by the pages; `timing.js` = the `&debug=1` timing panel; `report.js` = tells the maintainer about a failed call or a page error |
 | `scripts/kiosk/*.js` | Registration page: `helpers`, `deviceDetection`, `hebrewDate`, `lookup` (live suggestions), `registration` (submit/confirmation), `gabbaiMode`, `myPhone` (remembered number on a phone), `location` (location check, "outside the shul" panel, gabbai test), `main` (state + `startKiosk()`) |
 | `scripts/admin/*.js` | Import and review screens: `helpers`, `import`, `review` (used by both pages), `main` (the Sheet dialog's tabs + `startAdmin()`) |
-| `scripts/gabbai/*.js` | Gabbai tools page: `main` (login, navigation + `startGabbai()`), `reports`, `draw`, `duplicates`, `link`, `poster` (the printable QR sign, PDF), `shul` (the shul's location), `settings`, `pin` |
+| `scripts/gabbai/*.js` | Gabbai tools page: `main` (login, navigation + `startGabbai()`), `reports`, `draw`, `duplicates`, `person` (the attendance calendar), `link`, `poster` (the printable QR sign, PDF), `shul` (the shul's location), `settings`, `pin` |
 | `scripts/dialogs/*.js` | `linkDialog` (QR + copy), `reportText` (copy) |
 | `appsscript.json` | Manifest (time zone, V8, web-app access) |
 | `Secrets.gs.example` | Template for your private `Secrets.gs` |

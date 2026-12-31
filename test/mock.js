@@ -62,6 +62,7 @@ class Sheet {
     return new Range(this, a, b, c || 1, d || 1);
   }
   clear() { this.data = []; return this; }
+  deleteRow(r) { if (r < 1 || r > this.getMaxRows()) throw new Error('bad row ' + r); this.data.splice(r - 1, 1); return this; }
   getProtections() { return (this.protections || []).slice(); }
   activate() { return this; }
 }
