@@ -101,7 +101,7 @@ clasp login                # opens a browser: choose the minyan account and allo
 **Push:**
 
 ```bash
-clasp status      # lists what will be uploaded from src/: 15 .gs files, 7 .html files (one in styles/), 26 scripts/…/*.js files, appsscript.json
+clasp status      # lists what will be uploaded from src/: 18 .gs files, 7 .html files (one in styles/), 28 scripts/…/*.js files, appsscript.json
 clasp push -f     # -f overwrites the project's manifest without asking
 ```
 
@@ -113,16 +113,17 @@ clasp push -f     # -f overwrites the project's manifest without asking
 In the script editor (all the files are in the `src/` folder):
 
 1. Click the default file **`Code.gs`** → ⋮ → **Rename / שינוי שם** → `Setup`. Replace its content with the content of `Setup.gs`.
-2. For each of the other `.gs` files (`Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `Kiosk`, `Location`, `Matching`, `Names`, `Reports`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
+2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `Poster`, `Reports`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
 3. For each `.html` file: **+ → HTML**. Type the name **exactly**, without `.html`: `KioskPage`, `GabbaiPage`, `AdminPage`, `LinkDialog`, `ReportTextDialog`, `BadLinkPage`, then paste. Also `styles/tools` (from `styles/tools.html`, slash included).
-4. For each file in the `scripts` folder: also **+ → HTML** (not Script). Type its path **without `.js`**, slashes included, e.g. `scripts/kiosk/main`. Paste the file's content as it is. All 26 files:
-   `scripts/common/dom`, `scripts/common/clipboard`, `scripts/common/timing`,
+4. For each file in the `scripts` folder: also **+ → HTML** (not Script). Type its path **without `.js`**, slashes included, e.g. `scripts/kiosk/main`. Paste the file's content as it is. All 28 files:
+   `scripts/common/dom`, `scripts/common/clipboard`, `scripts/common/timing`, `scripts/common/report`,
    `scripts/kiosk/helpers`, `scripts/kiosk/deviceDetection`, `scripts/kiosk/hebrewDate`, `scripts/kiosk/lookup`, `scripts/kiosk/registration`, `scripts/kiosk/gabbaiMode`, `scripts/kiosk/myPhone`, `scripts/kiosk/location`, `scripts/kiosk/main`,
    `scripts/admin/helpers`, `scripts/admin/import`, `scripts/admin/review`, `scripts/admin/main`,
-   `scripts/gabbai/main`, `scripts/gabbai/reports`, `scripts/gabbai/draw`, `scripts/gabbai/duplicates`, `scripts/gabbai/link`, `scripts/gabbai/shul`, `scripts/gabbai/settings`, `scripts/gabbai/pin`,
+   `scripts/gabbai/main`, `scripts/gabbai/reports`, `scripts/gabbai/draw`, `scripts/gabbai/duplicates`, `scripts/gabbai/link`, `scripts/gabbai/poster`, `scripts/gabbai/shul`, `scripts/gabbai/settings`, `scripts/gabbai/pin`,
    `scripts/dialogs/linkDialog`, `scripts/dialogs/reportText`.
 5. No `Secrets` file is needed: the page address is pasted in **מניין → כתובת דף הרישום (הדבקה)**, and everything else is configured in the הגדרות sheet and on the gabbai tools page.
-6. Save (Ctrl+S).
+6. The manifest: **Project Settings / הגדרות הפרויקט** (⚙) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace its content with the content of `src/appsscript.json`. It sets the time zone (Israel) and how the page is published.
+7. Save (Ctrl+S).
 
 **File names must be unique, ignoring the extension.** Apps Script treats `Admin.gs` and `Admin.html` as the same name, so the HTML files carry `Page`/`Dialog` suffixes.
 
@@ -370,7 +371,7 @@ Its closing message lists what moved. After that, `gabbaiPin`, `lotteryThreshold
 | `clasp push`: "User has not enabled the Apps Script API" | Turn it on at <https://script.google.com/home/usersettings>, wait a minute, retry. |
 | setup() "Exceeded maximum execution time" | The "ההגדרה הושלמה" popup in the Sheet tab wasn't clicked. Run it again and click OK in the Sheet. |
 | No **מניין** menu | Reload the Sheet. If it's still missing, setup() hasn't run successfully ([§4](#4-run-setup-and-grant-permissions)). |
-| "חיבור דף הרישום" asks for an address | No web-app address is known yet. Paste the Web app URL from the deployment ([§5](#5-publish-the-registration-page-web-app)), or set `deploymentId` in `Secrets.gs` and push the code. |
+| "חיבור דף הרישום" asks for an address | No web-app address is known yet. Paste the Web app URL from the deployment ([§5](#5-publish-the-registration-page-web-app)). |
 | The link opens "Sorry, unable to open the file at this time" (Drive) | A wrong address. **מניין → כתובת דף הרישום (הדבקה)** → paste the Web app URL from **Deploy / פריסה → Manage deployments / ניהול פריסות**. |
 | Page says "הקישור אינו תקין" | You opened the bare `/exec` address. Use the full link from **מניין → קישור לדף הרישום**. |
 | Google page: "Sorry, unable to open the file at this time / מצטערים, לא ניתן לפתוח את הקובץ כרגע" | The address doesn't belong to an *active* deployment (an old or archived one, or a typo), or several Google accounts are signed in. Check **Deploy → Manage deployments** and compare the deployment ID with yours. Try a private window. In the editor, **Executions / ביצועים** shows a `doGet` row for every request that actually reached the script. |
@@ -379,8 +380,8 @@ Its closing message lists what moved. After that, `gabbaiPin`, `lotteryThreshold
 | "ההתחברות למצב גבאי הסתיימה" | The session ended: 30 minutes without activity, or the code was changed. Log in again. |
 | The page stays on "טוען…", or shows a red bar "תקלה בדף" | The browser code failed. The red bar has the error message. If Executions shows `doGet` but no `kioskInit`, it's the browser side: open the page on a computer, press F12 → Console, and look for the error. |
 | A computer shows "רישום עצמי — מטלפון נייד או מטאבלט" | By design: self-registration is for phones and tablets. On a computer use **מצב גבאי**. |
-| Someone standing in the shul gets "נראה שאתה מחוץ לבית הכנסת" | Indoor GPS can be poor. They can press "נסה שוב" after a few seconds, or "שלח לאישור הגבאי". If it happens often, check with **בדיקת מיקום** (gabbai mode) and raise `shulRadius`, or correct `shulLat`/`shulLng`, in `Secrets.gs`. |
-| Every phone gets "לא התקבל מיקום", even after allowing location | Location permission: phone settings → the browser → Location → allow, and in the browser the site's permission. If it still fails for everyone, the browser may not allow location inside Google's page frame; meanwhile clear `shulLat`/`shulLng` in `Secrets.gs` to turn the check off, and redeploy. |
+| Someone standing in the shul gets "נראה שאתה מחוץ לבית הכנסת" | Indoor GPS can be poor. They can press "נסה שוב" after a few seconds, or "שלח לאישור הגבאי". If it happens often, check with **בדיקת מיקום** (gabbai mode) and, on the gabbai tools page → **מיקום בית הכנסת**, measure the point again or raise the radius or the GPS tolerance ([location check](#location-check-registering-from-the-shul)). It takes effect at once; no update of the code is needed. |
+| Every phone gets "לא התקבל מיקום", even after allowing location | Location permission: phone settings → the browser → Location → allow, and in the browser the site's permission. If it still fails for everyone, the browser may not allow location inside Google's page frame; meanwhile turn the check off: gabbai tools page → **מיקום בית הכנסת → כיבוי בדיקת המיקום**. |
 | A person's number is no longer filled in | The browser's data was cleared, or a private tab was used. They type it once more. |
 | A day shows "אין אף רישום" in a report | Import that day's WhatsApp list, or add the date to column E of הגדרות if there was no minyan. |
 
