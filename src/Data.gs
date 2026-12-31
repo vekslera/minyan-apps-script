@@ -98,7 +98,8 @@ function record_(ctx, p, e) {
   if (ctx.attKeys.has(key)) return false;                 // already counted for that day
   ctx.attKeys.add(key);
   const raw = e.raw || [e.first, e.last].filter(Boolean).join(' ') + (e.phone ? ' · ' + fmtPhone_(e.phone) : '');
-  const row = [keyToDate_(e.date, ctx.tz), p.id, displayName_(p), e.source, raw.trim(), e.loggedAt || new Date()];
+  const row = [keyToDate_(e.date, ctx.tz), p.id, displayName_(p), e.source, raw.trim(), e.loggedAt || new Date(),
+               attHebrew_(e.date, ctx.tz)];                       // HebrewColumn.gs
   ctx.newAtt.push(row);
   ctx.attRows.push(row);
   return true;

@@ -101,7 +101,7 @@ clasp login                # opens a browser: choose the minyan account and allo
 **Push:**
 
 ```bash
-clasp status      # lists what will be uploaded from src/: 18 .gs files, 7 .html files (one in styles/), 28 scripts/…/*.js files, appsscript.json
+clasp status      # lists what will be uploaded from src/: 19 .gs files, 7 .html files (one in styles/), 28 scripts/…/*.js files, appsscript.json
 clasp push -f     # -f overwrites the project's manifest without asking
 ```
 
@@ -113,7 +113,7 @@ clasp push -f     # -f overwrites the project's manifest without asking
 In the script editor (all the files are in the `src/` folder):
 
 1. Click the default file **`Code.gs`** → ⋮ → **Rename / שינוי שם** → `Setup`. Replace its content with the content of `Setup.gs`.
-2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `Poster`, `Reports`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
+2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `HebrewColumn`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `Poster`, `Reports`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
 3. For each `.html` file: **+ → HTML**. Type the name **exactly**, without `.html`: `KioskPage`, `GabbaiPage`, `AdminPage`, `LinkDialog`, `ReportTextDialog`, `BadLinkPage`, then paste. Also `styles/tools` (from `styles/tools.html`, slash included).
 4. For each file in the `scripts` folder: also **+ → HTML** (not Script). Type its path **without `.js`**, slashes included, e.g. `scripts/kiosk/main`. Paste the file's content as it is. All 28 files:
    `scripts/common/dom`, `scripts/common/clipboard`, `scripts/common/timing`, `scripts/common/report`,
@@ -287,6 +287,8 @@ The same tools are in the Sheet's **מניין** menu:
 - **מניין → הגרלה.** Draws one winner among those at or above the threshold, and logs the draw in the **הגרלות** tab.
 - **מניין → איתור כפילויות** finds people entered twice. Tick "למזג?" next to the real duplicates, then use **מיזוג הכפילויות המסומנות**.
 
+**The נוכחות sheet** has one row per person per day. Its last column, **תאריך עברי**, shows the Hebrew date (e.g. `ח׳ חשוון תשפ״ז`). It is written automatically, for information only: reports and percentages use the date in column A. In a Sheet from before this column existed, new rows get the Hebrew date right after the update; **מניין → הגדרה ראשונית** adds the heading and fills the older rows.
+
 ### Gabbai tools page
 
 A web page with the gabbai's work, for when the Sheet isn't at hand. It needs the gabbai code, like gabbai mode.
@@ -419,6 +421,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `Data.gs` | Reading/writing the People, Attendance and Review sheets |
 | `WhatsApp.gs` | Parser for pasted WhatsApp lists |
 | `HebrewCalendar.gs` | Hebrew calendar arithmetic, gematria, Hebrew-date parsing |
+| `HebrewColumn.gs` | The Hebrew-date column of the נוכחות sheet: its text for new rows, and filling older rows in setup |
 | `Reports.gs` | Weekly and final reports, lottery draw (shared by the Sheet menu and the tools page) |
 | `Duplicates.gs` | Finding and merging duplicate people (shared by the Sheet menu and the tools page) |
 | `Utils.gs` | Dates, settings, keys, private-settings loader, small helpers |

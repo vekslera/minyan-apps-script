@@ -874,4 +874,39 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('notifications OK');
 }
 
+// ---------- The Hebrew date in the attendance sheet (last column) ----------
+{
+  const envH = makeEnv(), H = envH.ctx, tz = 'Asia/Jerusalem';
+  const alerts = () => envH.log.filter(l => l[0] === 'alert').slice(-1)[0][1];
+  H.setup();
+  const sh = envH.ss.getSheetByName('נוכחות'), HC = 6;
+  assert.equal(sh.data[0][HC], 'תאריך עברי');
+  assert(!/תאריך עברי/.test(alerts()), 'a new sheet: nothing to report');
+  assert.equal(H.attHebrew_('2026-10-26', tz), 'ט״ו חשוון תשפ״ז'); assert.equal(H.attHebrew_('', tz), '');
+  envH.userEdit('הגדרות', 'B6', 0); envH.userEdit('הגדרות', 'B7', 24);
+  const k = envH.props.KIOSK_KEY, sess = H.kioskLogin(k, H.gabbaiPin_()).token;
+  let d1 = H.addDays_(H.todayKey_(tz), -3); while (!H.isMinyanDay_(H.readSettings_(envH.ss, tz), d1)) d1 = H.addDays_(d1, -1);
+  let d2 = H.addDays_(d1, -1); while (!H.isMinyanDay_(H.readSettings_(envH.ss, tz), d2)) d2 = H.addDays_(d2, -1);
+  const reg = (d, date) => H.kioskSubmit(k, Object.assign({ session: sess, date: date }, d));
+  reg({ phone: '0521111111', first: 'משה', last: 'כהן' }, d1);
+  reg({ first: 'דוד', last: 'לוי' }, d2);
+  const heb = () => sh.data.slice(1).filter(r => r[0]).map(r => r[HC]);
+  assert.deepEqual(heb(), [H.hebDateStr_(d1), H.hebDateStr_(d2)], 'a new row: the Hebrew date of the attendance day');
+  // a sheet from before the column: registration works before setup; setup adds the heading and fills old rows
+  sh.data.forEach(r => { r.length = HC; });
+  reg({ phone: '0523333333', first: 'יוסף', last: 'מזרחי' }, d1);
+  assert.deepEqual(sh.data.slice(1).map(r => r[HC]), [undefined, undefined, H.hebDateStr_(d1)]);
+  const before = JSON.stringify(sh.data.map(r => r.slice(0, HC)));
+  H.setup();
+  assert.equal(sh.data[0][HC], 'תאריך עברי'); assert(/תאריך עברי/.test(alerts()), alerts());
+  assert.deepEqual(heb(), [d1, d2, d1].map(x => H.hebDateStr_(x)));
+  assert.equal(JSON.stringify(sh.data.map(r => r.slice(0, HC))), before, 'the other columns are untouched');
+  H.setup(); assert(!/תאריך עברי/.test(alerts()), 'said once');
+  // merging duplicates rewrites the sheet: the column stays right
+  const ids = sh.data.slice(1).map(r => r[1]);
+  const res = H.mergePeople_(H.loadCtx_(envH.ss), [{ keep: ids[0], drop: ids[1] }]);
+  assert.equal(res.merged, 1); assert.deepEqual(heb(), [d1, d2, d1].map(x => H.hebDateStr_(x)));
+  console.log('Hebrew date column OK');
+}
+
 console.log('\nALL OK');

@@ -14,6 +14,7 @@
  *   Data.gs            reading/writing the People, Attendance and Review sheets
  *   WhatsApp.gs        parser for pasted WhatsApp lists
  *   HebrewCalendar.gs  Hebrew calendar arithmetic, gematria, Hebrew-date parsing
+ *   HebrewColumn.gs    the Hebrew-date column of the attendance sheet
  *   Reports.gs         weekly and final reports, lottery draw
  *   Duplicates.gs      finding and merging duplicate people
  *   Utils.gs           dates, settings, keys, small helpers
@@ -97,6 +98,7 @@ function setup() {
   const att = ensureSheet_(ss, SH.ATT, ATT_HDR);
   att.getRange('A:A').setNumberFormat('dd/mm/yyyy');
   att.getRange('F:F').setNumberFormat('dd/mm/yyyy hh:mm');
+  { const h = fillAttHebrew_(att, tz); if (h) moved.push(h); }  // HebrewColumn.gs
 
   const pend = ensureSheet_(ss, SH.PENDING, PEND_HDR);
   pend.getRange('B:B').setNumberFormat('dd/mm/yyyy hh:mm');
@@ -281,6 +283,7 @@ function writeHelp_(sh) {
     ['כפילויות'],
     ['אם אותו אדם נרשם פעמיים בשמות שונים: תפריט מניין ← איתור כפילויות, מסמנים "למזג?" ← מיזוג הכפילויות המסומנות.'],
     [''],
+    ['בגיליון "נוכחות" יש ליד כל רישום גם התאריך העברי (העמודה האחרונה). הוא נכתב אוטומטית.'],
     ['חשוב: לא לערוך ידנית את הגיליונות "נוכחות" ו"לבדיקה". מותר למחוק שורה שגויה בגיליון "נוכחות".'],
   ];
   sh.getRange(1, 1, lines.length, 1).setValues(lines).setWrap(true);

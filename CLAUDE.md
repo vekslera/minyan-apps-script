@@ -22,7 +22,8 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   `Duplicates.gs`, `Location.gs`, `Auth.gs`, `Data.gs`, `Matching.gs`, `Names.gs`, `WhatsApp.gs`,
   `HebrewCalendar.gs`, `Utils.gs` (settings, page assembly, cache), `Config.gs`, `Setup.gs` (menu, setup, help sheet),
   `Notify.gs` (email alerts + daily check + test alert; owns `doGet`, which wraps `doGet_` in `Kiosk.gs`),
-  `Account.gs` (the read-only הגדרות row with the owner's Google account; `ACCOUNT` property; onEdit puts it back).
+  `Account.gs` (the read-only הגדרות row with the owner's Google account; `ACCOUNT` property; onEdit puts it back),
+  `HebrewColumn.gs` (the Hebrew date, last column of נוכחות; sheets are read by position, so new columns go at the end).
 - `*Page.html` / `*Dialog.html` — pages. `scripts/**/*.js` — browser code. `styles/tools.html` — shared CSS.
 - One implementation per feature, thin wrappers per surface (Sheet menu / dialogs vs. web tools).
 - `test/` — Node tests against a simulated Sheet (`test/mock.js`); never uploaded.
@@ -145,8 +146,8 @@ minyanim: `deploy-all.cmd` (all + the template) or `template.cmd` (`-Templates`:
   Sheet's document properties).
 - Last work, all committed and pushed: the printable QR sign (prize, lottery and Rebbe thresholds, Hebrew dates,
   smaller QR), the prize setting, email alerts, the read-only account row, the template in the maintainer's account.
-- Not done yet, from earlier lists: the report to the Rebbe's exact contents and sending it by email; a Hebrew-date
-  column in the attendance sheet. The owner has new fixes and one big change to describe.
+- Hebrew-date column in the attendance sheet: done; after deploying, run **מניין → הגדרה ראשונית** once in each minyan.
+- Not done yet: the report to the Rebbe's exact contents and sending it by email (the owner: less relevant for now). The owner has new fixes and one big change to describe.
 - Step by step still applies: one step, README/help/CLAUDE.md, tests, commit, report, wait for approval.
 
 ## Working in Claude Code on the owner's laptop

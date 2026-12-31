@@ -90,7 +90,7 @@ function mergePeople_(ctx, pairs) {
     if (seen.has(key)) return;
     seen.add(key);
     const p = ctx.byId[id];
-    att.push([r[0], id, p ? displayName_(p) : r[2], r[3], r[4], r[5]]);
+    att.push([r[0], id, p ? displayName_(p) : r[2], r[3], r[4], r[5], attHebrew_(r[0], ctx.tz)]);
   });
   const as = sheet_(ctx.ss, SH.ATT);
   if (as.getLastRow() > 1) as.getRange(2, 1, as.getLastRow() - 1, ATT_HDR.length).clearContent();
