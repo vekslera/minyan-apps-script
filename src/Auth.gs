@@ -49,7 +49,7 @@ function kioskLogin(key, pin) {
   return { token: token, minutes: AUTH.SESSION_SECONDS / 60, weakCode: String(pin).trim().length < AUTH.MIN_LENGTH };
 }
 
-/** Gabbai mode and the tools page are closed on Shabbat too (Shabbat.gs). */
+/** Gabbai mode and the tools page are closed on Shabbat and Yom Tov too (Shabbat.gs). */
 function notOnShabbat_() {
   const why = shabbatClosed_(SpreadsheetApp.getActive().getSpreadsheetTimeZone());
   if (why) throw new Error(why);

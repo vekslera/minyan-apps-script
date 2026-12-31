@@ -34,7 +34,7 @@ function parseImport_(text, defaultDate) {
   ctx.attRows.forEach(r => { const k = toKey_(r[0], tz); counts[k] = (counts[k] || 0) + 1; });
   const dateInfo = {};
   rows.forEach(r => {
-    if (r.date && !dateInfo[r.date]) dateInfo[r.date] = { recorded: counts[r.date] || 0, noMinyan: ctx.excluded.has(r.date),
+    if (r.date && !dateInfo[r.date]) dateInfo[r.date] = { recorded: counts[r.date] || 0, noMinyan: ctx.excluded.has(r.date) || lostToYomTov_(r.date),
                                                           offDay: ctx.settings.days.indexOf(dow_(r.date)) < 0 };
   });
   return { rows: rows, today: today, dateInfo: dateInfo, days: ctx.settings.days };

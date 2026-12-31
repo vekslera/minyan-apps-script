@@ -39,8 +39,8 @@ function kioskInit_(key, session) {
   // The names (never the phone numbers) go to the page, which then suggests names without calling the server.
   const roster = peopleForReading_(ss).map(p => ({ id: p.id, first: p.first, last: p.last, aliases: p.aliases,
                                                     hint: p.phone ? p.phone.slice(-3) : '' }));
-  return { name: s.name, today: today, dow: dow_(today), minyanDay: s.days.indexOf(dow_(today)) >= 0, days: s.days, open: selfOpen_(s, tz), shabbat: shabbatNow_(tz),
-           ended: periodEnded_(s, today), opens: periodNotStarted_(s, today), from: s.from, to: s.to, noMinyan: s.excluded.has(today), roster: roster, locationCheck: !!shulArea_(),
+  return { name: s.name, today: today, dow: dow_(today), minyanDay: s.days.indexOf(dow_(today)) >= 0, days: s.days, open: selfOpen_(s, tz), closedNow: closedPage_(s, tz),
+           ended: periodEnded_(s, today), opens: periodNotStarted_(s, today), from: s.from, to: s.to, noMinyan: s.excluded.has(today) || lostToYomTov_(today), roster: roster, locationCheck: !!shulArea_(),
            session: session ? sessionValid_(key, session) : false };
 }
 
@@ -88,6 +88,7 @@ function kioskSubmit_(key, d) {
     const opens = periodNotStarted_(s, date);
     if (opens) return fail(gabbai ? 'התאריך לפני תחילת התקופה (' + opens + '). שינוי התקופה: כלי גבאי ← הגדרות' : 'הרישום ייפתח ב-' + opens);
     if (s.days.indexOf(dow_(date)) < 0) return fail((date === today ? 'היום' : 'ביום זה') + ' אין מניין. המניין מתקיים בימים ' + daysLabel_(s.days));
+    if (lostToYomTov_(date)) return fail('אין רישום ביום טוב');
     if (ctx.excluded.has(date)) return fail('תאריך זה מסומן כיום ללא מניין');
     if (!gabbai && !selfOpen_(s, ctx.tz)) return fail('הרישום פתוח בין השעות ' + fmtHour_(s.from) + ' ל-' + fmtHour_(s.to));
 

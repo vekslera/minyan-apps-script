@@ -1,8 +1,8 @@
 // ======================================================================================
-//  SHABBAT — the pages are closed from candle lighting on Friday until Shabbat ends
+//  SHABBAT AND YOM TOV — the pages are closed from candle lighting on the eve until Shabbat or Yom Tov ends
 //  Registration, gabbai login and the gabbai tools page all refuse meanwhile (the Sheet's own menu does not).
 //  On Motzaei Shabbat, when it is one of the minyan's days, registration is open from the end of Shabbat until
-//  midnight, whatever the registration hours are.
+//  midnight, whatever the registration hours are. A weekday of Yom Tov is never a minyan day (isMinyanDay_).
 //  The times are calculated for the shul's point (Jerusalem when it is not set) by NOAA's public-domain formulas.
 //  Chabad's definitions, from chabad.org "About Our Zmanim Calculations": Shabbat ends when the sun is 8.5° below
 //  the horizon (three small stars; weekday nightfall, 6°, is earlier); sunset is 0.833°; candle lighting is 18
@@ -33,28 +33,67 @@ function sunEvening_(k, p, degrees) {
   return midnight + min * 60000;
 }
 
-/** {start, end} (ms, whole minutes) of the Shabbat whose Friday is fri, at area (the shul's point, or null). */
-function shabbatTimes_(fri, area) {
+/** Yom Tov in Israel (one day; Rosh Hashana two): 'rosh', 'kippur' or 'tov'; '' on any other day. Chol HaMoed is not one. */
+function yomTov_(k) {
+  const h = hebFromKey_(k), is = days => days.indexOf(h.d) >= 0;               // months: 1 = Nisan, 3 = Sivan, 7 = Tishrei
+  if (h.m === 7) return is([1, 2]) ? 'rosh' : is([10]) ? 'kippur' : is([15, 22]) ? 'tov' : '';
+  return (h.m === 1 && is([15, 21])) || (h.m === 3 && is([6])) ? 'tov' : '';
+}
+function holyDay_(k) { return dow_(k) === 6 || !!yomTov_(k); }
+
+/**
+ * A date on which Yom Tov leaves no time to register, so it is never a minyan day: a weekday of Yom Tov, or a
+ * Shabbat that Yom Tov follows (it has no Motzaei Shabbat).
+ */
+function lostToYomTov_(k) { return !!yomTov_(dow_(k) === 6 ? addDays_(k, 1) : k); }
+
+/**
+ * The closure that includes the holy day k, at area (the shul's point, or null): Shabbat and Yom Tov days in a row
+ * are one. {start, end (ms, whole minutes), last (its last date), shabbat, tov ('' or as yomTov_)}
+ */
+function closureOf_(k, area) {
   const p = area || SHABBAT.CITIES[0];
   const city = SHABBAT.CITIES.find(c => distanceMeters_(p, c) <= SHABBAT.CITY_KM * 1000);
   const minute = 60000;
-  return { start: Math.floor(sunEvening_(fri, p, SHABBAT.SUNSET) / minute - (city ? city.candles : SHABBAT.CANDLES_MIN)) * minute,
-           end: (Math.ceil(sunEvening_(addDays_(fri, 1), p, SHABBAT.END) / minute) + SHABBAT.MARGIN_MIN) * minute };
+  let first = k, last = k;
+  while (holyDay_(addDays_(first, -1))) first = addDays_(first, -1);
+  while (holyDay_(addDays_(last, 1))) last = addDays_(last, 1);
+  let shabbat = false, tov = '';
+  for (let d = first; d <= last; d = addDays_(d, 1)) { shabbat = shabbat || dow_(d) === 6; tov = tov || yomTov_(d); }
+  return { start: Math.floor(sunEvening_(addDays_(first, -1), p, SHABBAT.SUNSET) / minute - (city ? city.candles : SHABBAT.CANDLES_MIN)) * minute,
+           end: (Math.ceil(sunEvening_(last, p, SHABBAT.END) / minute) + SHABBAT.MARGIN_MIN) * minute,
+           last: last, shabbat: shabbat, tov: tov };
 }
 
-/** While it is Shabbat: the time it ends, "17:21". Otherwise ''. */
-function shabbatNow_(tz) {
-  const today = todayKey_(tz), d = dow_(today);
-  if (d !== 5 && d !== 6) return '';
-  const t = shabbatTimes_(d === 5 ? today : addDays_(today, -1), shulArea_()), now = Date.now();
-  return now >= t.start && now < t.end ? Utilities.formatDate(new Date(t.end), tz, 'HH:mm') : '';
+/** The closure in force now, or null. */
+function closureNow_(tz) {
+  const today = todayKey_(tz), k = [today, addDays_(today, 1)].find(holyDay_), now = Date.now();   // tomorrow: from candle lighting
+  if (!k) return null;
+  const c = closureOf_(k, shulArea_());
+  return now >= c.start && now < c.end ? c : null;
+}
+function closureGreeting_(c) {
+  const tov = { rosh: 'שנה טובה', kippur: 'גמר חתימה טובה', tov: 'חג שמח' }[c.tov];
+  return !tov ? 'שבת שלום' : c.shabbat ? 'שבת שלום ו' + tov : tov;
 }
 
-/** What a refused action says on Shabbat, or '' when it is not Shabbat. */
+/** For the registration page while closed: {title, text}; null when it isn't. text says when registration opens, if it does that evening. */
+function closedPage_(s, tz) {
+  const c = closureNow_(tz);
+  if (!c) return null;
+  const opens = dow_(c.last) === 6 && isMinyanDay_(s, c.last) && !periodEnded_(s, c.last) && !periodNotStarted_(s, c.last);
+  return { title: closureGreeting_(c),
+           text: opens ? 'הרישום ייפתח במוצאי שבת בשעה ' + Utilities.formatDate(new Date(c.end), tz, 'HH:mm')
+             : 'אין רישום ' + (!c.tov ? 'בשבת' : c.shabbat ? 'בשבת ובחג' : 'בחג') };
+}
+
+/** What a refused action says on Shabbat and Yom Tov, or '' on other days. */
 function shabbatClosed_(tz) {
-  const ends = shabbatNow_(tz);
-  return ends ? 'שבת שלום. הדף סגור עד צאת השבת (' + ends + ')' : '';
+  const c = closureNow_(tz);
+  if (!c) return '';
+  const at = Utilities.formatDate(new Date(c.end), tz, 'HH:mm');
+  return closureGreeting_(c) + '. הדף סגור עד צאת ' + (dow_(c.last) === 6 ? 'השבת' : 'החג') + ' (' + (c.tov ? fmtShort_(c.last) + ' ' : '') + at + ')';
 }
 
 /** Is self-registration open at this hour? On Motzaei Shabbat until midnight; other days by the hours in הגדרות. */
-function selfOpen_(s, tz) { return dow_(todayKey_(tz)) === 6 ? !shabbatNow_(tz) : isOpenHour_(s, tz); }
+function selfOpen_(s, tz) { return !closureNow_(tz) && (dow_(todayKey_(tz)) === 6 || isOpenHour_(s, tz)); }

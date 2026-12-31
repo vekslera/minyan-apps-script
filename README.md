@@ -192,7 +192,7 @@ Then upload it with `clasp push` (route B: just save the file).
 | 3 | תחילת התקופה | First day of the lottery period. **Registration is closed before it** ([below](#before-and-after-the-period)). Empty = no such limit |
 | 4 | סוף התקופה | Last day of the period. **Registration closes after it** ([below](#before-and-after-the-period)). Empty = never closes |
 | 5 | אחוז נוכחות מינימלי להגרלה | `75` means 75% or more. **`0` = no lottery** (switched off) |
-| 6–7 | רישום עצמי פתוח משעה / עד שעה | Self-registration hours in half-hour steps, e.g. `8:30` and `11:00` (`8`, `8.5` also work). Kept as text. The gabbai can register at any time. Motzaei Shabbat has its own hours ([Shabbat](#shabbat)) |
+| 6–7 | רישום עצמי פתוח משעה / עד שעה | Self-registration hours in half-hour steps, e.g. `8:30` and `11:00` (`8`, `8.5` also work). Kept as text. The gabbai can register at any time. Motzaei Shabbat has its own hours ([Shabbat and Yom Tov](#shabbat-and-yom-tov)) |
 | 8–9 | מיקום בית הכנסת — קו רוחב / קו אורך | The shul's point. Empty = no location check. Best set by measuring in the shul ([below](#location-check-registering-from-the-shul)) |
 | 10 | רדיוס מותר (מטרים) | Self-registration only within this distance; 40–60 is usually right |
 | 11 | סטיית GPS מותרת (מטרים) | How much GPS inaccuracy is forgiven beyond the radius. Empty = half the radius |
@@ -203,7 +203,7 @@ Then upload it with `clasp push` (route B: just save the file).
 | 17 | פרס ההגרלה | Optional. Shown on the printable QR sign: "מבצע!!! הגרלה על …". Empty = "מבצע!!! הגרלה!". Kept as text (so `770$` stays as typed) |
 
 - **Values go in column B.** Column C is only an explanation, and a value typed there is ignored.
-- **Days with no minyan.** Column **E**, one date per cell, for single dates with no registration (e.g. Yom Tov). They don't count toward the percentage. Weekdays the minyan never meets go in row 13, not here.
+- **Days with no minyan.** Column **E**, one date per cell, for single dates with no registration (e.g. a holiday week). Yom Tov is [left out by itself](#shabbat-and-yom-tov). They don't count toward the percentage. Weekdays the minyan never meets go in row 13, not here.
 - **Switching the lottery or the report off.** A threshold of `0` switches it off. The tool stays in the gabbai tools (greyed out, marked **כבוי**) and in the מניין menu (marked "(כבוי)"); choosing it explains how to switch it on again. With the lottery off, the period summary lists attendance without ✓ marks.
 - **The gabbai code is not in this sheet.** A new installation gets a random 6-digit code; `setup` shows it once. Change it with **מניין → שינוי קוד גבאי**.
 
@@ -290,14 +290,16 @@ The same tools are in the Sheet's **מניין** menu:
 
 **The נוכחות sheet** has one row per person per day. Its last column, **תאריך עברי**, shows the Hebrew date (e.g. `ח׳ חשוון תשפ״ז`). It is written automatically, for information only: reports and percentages use the date in column A. In a Sheet from before this column existed, new rows get the Hebrew date right after the update; **מניין → הגדרה ראשונית** adds the heading and fills the older rows.
 
-### Shabbat
+### Shabbat and Yom Tov
 
-- **Closed on Shabbat:** the registration page, gabbai login and the gabbai tools close every Friday at candle lighting and open when Shabbat ends. The page says "שבת שלום". The server refuses too, so a page left open doesn't help. (The Sheet and its **מניין** menu are not blocked.)
+- **Closed on Shabbat and Yom Tov:** the registration page, gabbai login and the gabbai tools close on the eve at candle lighting and open when Shabbat or Yom Tov ends. The page says "שבת שלום", "חג שמח" etc. The server refuses too, so a page left open doesn't help. (The Sheet and its **מניין** menu are not blocked.)
 - **Motzaei Shabbat,** when it is one of the minyan's days: registration is open from the end of Shabbat until midnight, whatever the registration hours are, and the page says beforehand when it opens. After midnight the gabbai can still add people, choosing Saturday's date.
-- **The times** are calculated each week (`src/Shabbat.gs`) for the shul's location, or Jerusalem when it isn't set, by [Chabad.org's definitions](https://www.chabad.org/library/article_cdo/aid/3209349/jewish/About-Our-Zmanim-Calculations.htm):
+- **Yom Tov** as in Israel, one day each: Rosh Hashana (two days), Yom Kippur, the first day of Sukkot, Simchat Torah, the first and seventh days of Pesach, Shavuot. Next to Shabbat they make one long closure.
+  - Yom Tov **is never a minyan day**: it doesn't count in the percentages and can't be registered, also by the gabbai. No need to list it in column E. The same goes for a Shabbat that Yom Tov follows, which has no Motzaei Shabbat.
+  - Chol HaMoed, Purim, Chanukah and fasts are ordinary days.
+- **The times** are calculated (`src/Shabbat.gs`) for the shul's location, or Jerusalem when it isn't set, by [Chabad.org's definitions](https://www.chabad.org/library/article_cdo/aid/3209349/jewish/About-Our-Zmanim-Calculations.htm):
   - **Start:** candle lighting, 18 minutes before sunset; 40 in Jerusalem and 30 in Haifa (within 12 km of the center).
   - **End:** the sun 8.5° below the horizon (three small stars), plus the two minutes Chabad.org advises adding.
-- **Yom Tov is not calculated.** Mark its dates as days without a minyan; the eve stays open by the regular hours.
 
 ### Before and after the period
 
@@ -435,7 +437,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `Admin.gs` | WhatsApp import and review (shared by the Sheet dialog and the tools page), registration-link dialog |
 | `Auth.gs` | Gabbai code, login sessions, lockout after 3 wrong codes, changing the code |
 | `Location.gs` | Location check for self-registration: distance to the shul, never storing registrants' coordinates; the gabbai's shul-location tools |
-| `Shabbat.gs` | Closing on Shabbat: candle lighting and the end of Shabbat, calculated for the shul's location |
+| `Shabbat.gs` | Closing on Shabbat and Yom Tov: candle lighting and their end, calculated for the shul's location |
 | `Matching.gs` | Who-is-this logic: phone first, then fuzzy Hebrew name matching |
 | `Names.gs` | First-name list and nicknames (מנדי = מנחם מענדל …) |
 | `Data.gs` | Reading/writing the People, Attendance and Review sheets |

@@ -1013,25 +1013,26 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   const at = iso => { envC.now.offsetMs = Date.parse(iso) - Date.now(); }, hm = ms => C.Utilities.formatDate(new C.Date(ms), tz, 'HH:mm');
   const near = (ms, iso, min) => assert(Math.abs(ms - Date.parse(iso)) <= min * 60000, new Date(ms).toISOString() + ' vs ' + iso);
   const jlm = { lat: 31.7683, lng: 35.2137 }, tlv = { lat: 32.0853, lng: 34.7818 };
+  const ST = (fri, area) => C.closureOf_(C.addDays_(fri, 1), area);
   // published: chabad.org's candle lighting for Jerusalem (1 Jan 2027, 16:06); timeanddate.com's sunsets
-  near(C.shabbatTimes_('2027-01-01', jlm).start, '2027-01-01T14:06:00Z', 1);
+  near(ST('2027-01-01', jlm).start, '2027-01-01T14:06:00Z', 1);
   near(C.sunEvening_('2026-04-01', jlm, 0.833), '2026-04-01T15:58:00Z', 1.5); near(C.sunEvening_('2026-09-11', jlm, 0.833), '2026-09-11T15:50:00Z', 1.5);
   // chabad.org: 8.5° is 36 minutes after sunset in Jerusalem at the equinox
   const gap = (C.sunEvening_('2026-03-20', jlm, 8.5) - C.sunEvening_('2026-03-20', jlm, 0.833)) / 60000; assert(Math.abs(gap - 36) < 1, 'gap ' + gap);
-  assert.deepEqual(C.shabbatTimes_('2027-01-01', null), C.shabbatTimes_('2027-01-01', jlm), 'no point: Jerusalem');
-  const before = p => Math.round((C.sunEvening_('2027-01-01', p, 0.833) - C.shabbatTimes_('2027-01-01', p).start) / 60000);
+  assert.deepEqual(ST('2027-01-01', null), ST('2027-01-01', jlm), 'no point: Jerusalem');
+  const before = p => Math.round((C.sunEvening_('2027-01-01', p, 0.833) - ST('2027-01-01', p).start) / 60000);
   assert(before(tlv) >= 18 && before(tlv) <= 19); assert(before(jlm) >= 40 && before(jlm) <= 41); assert(before({ lat: 32.8, lng: 35 }) >= 30);
 
   set('רישום עצמי פתוח משעה', '8:00'); set('רישום עצמי פתוח עד שעה', '20:00'); set('ימי המניין', 'א-ש');
   set('תחילת התקופה', C.keyToDate_('2026-12-20', tz)); set('סוף התקופה', C.keyToDate_('2027-01-30', tz));
-  const t = C.shabbatTimes_('2027-01-01', null), iso = ms => new Date(ms).toISOString();
+  const t = ST('2027-01-01', null), iso = ms => new Date(ms).toISOString();
   const self = first => C.kioskSubmit(k, { device: 'mobile', first: first, last: 'כהן' });
   at(iso(t.start - 90000));
-  assert.equal(C.kioskInit(k, '').shabbat, ''); assert.equal(self('משה').ok, true, 'Friday before candle lighting');
+  assert.equal(C.kioskInit(k, '').closedNow, null); assert.equal(self('משה').ok, true, 'Friday before candle lighting');
   const session = C.kioskLogin(k, C.gabbaiPin_()).token; C.gabbaiSettings(k, session);
   const shut = when => {
     at(when);
-    const i = C.kioskInit(k, session); assert.equal(i.shabbat, hm(t.end), when); assert.equal(i.session, false);
+    const i = C.kioskInit(k, session); assert.equal(i.closedNow.title, 'שבת שלום'); assert(i.closedNow.text.includes('במוצאי שבת בשעה ' + hm(t.end)), when); assert.equal(i.session, false);
     let x = self('דוד'); assert.equal(x.ok, false); assert(/^שבת שלום/.test(x.message) && x.message.includes(hm(t.end)), x.message);
     x = C.kioskSubmit(k, { session: session, date: '2026-12-31', first: 'דוד', last: 'לוי' }); assert.equal(x.ok, false, 'gabbai mode too');
     assert.throws(() => C.kioskLogin(k, C.gabbaiPin_()), /שבת שלום/); assert.throws(() => C.gabbaiSettings(k, session), /שבת שלום/);
@@ -1046,10 +1047,53 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   set('ימי המניין', 'א-ו'); at(iso(t.end + 1000)); assert.equal(self('שם').ok, false); C.kioskLogin(k, C.gabbaiPin_());
   // every week of a year: starts on Friday, ends on Saturday evening
   for (let f = '2027-01-01'; f < '2028-01-01'; f = C.addDays_(f, 7)) {
-    const w = C.shabbatTimes_(f, tlv), len = (w.end - w.start) / 3600000;
+    if (ST(f, tlv).tov) continue;                                           // joined with Yom Tov: checked below
+    const w = ST(f, tlv), len = (w.end - w.start) / 3600000;
     assert(len > 24.8 && len < 25.5, f + ': ' + len); assert(hm(w.start) > '16:00' && hm(w.start) < '19:40' && hm(w.end) > '17:00' && hm(w.end) < '20:45', f + ' ' + hm(w.start) + '–' + hm(w.end));
   }
   console.log('closed on Shabbat OK (1 Jan 2027, Jerusalem: ' + hm(t.start) + '–' + hm(t.end) + ')');
+}
+
+// ---------- Yom Tov: closed like Shabbat, joined with it, and never a minyan day ----------
+{
+  const envY = makeEnv(), Y = envY.ctx, tz = 'Asia/Jerusalem';
+  Y.setup();
+  const sh = envY.ss.getSheetByName('הגדרות'), k = envY.props.KIOSK_KEY;
+  const set = (label, v) => envY.userEdit('הגדרות', 'B' + (sh.data.findIndex(x => x[0] === label) + 1), v);
+  const at = iso => { envY.now.offsetMs = Date.parse(iso) - Date.now(); };
+  const local = ms => Y.toKey_(new Y.Date(ms), tz) + ' ' + Y.Utilities.formatDate(new Y.Date(ms), tz, 'HH:mm');
+  // every Yom Tov in Israel from Tishrei 5787 to Tishrei 5788 (dates as in the printed calendar)
+  const found = []; for (let d = '2026-09-01'; d < '2027-10-31'; d = Y.addDays_(d, 1)) if (Y.yomTov_(d)) found.push(d);
+  assert.deepEqual(found, ['2026-09-12', '2026-09-13', '2026-09-21', '2026-09-26', '2026-10-03', '2027-04-22', '2027-04-28', '2027-06-11',
+                           '2027-10-02', '2027-10-03', '2027-10-11', '2027-10-16', '2027-10-23']);
+  // Rosh Hashana on Shabbat and Sunday: one closure, Friday to Sunday evening
+  let c = Y.closureOf_('2026-09-12', null);
+  assert.equal(local(c.start).slice(0, 10), '2026-09-11'); assert.equal(local(c.end).slice(0, 10), '2026-09-13');
+  assert.deepEqual([c.shabbat, c.tov], [true, 'rosh']); assert.deepEqual(Y.closureOf_('2026-09-13', null), c);
+  assert.equal(Y.lostToYomTov_('2026-09-12'), true, 'no Motzaei Shabbat'); assert.equal(Y.lostToYomTov_('2026-09-26'), false, 'Sukkot on Shabbat: Motzaei Shabbat as usual');
+  // Shavuot on a Friday joins the Shabbat after it
+  c = Y.closureOf_('2027-06-12', null); assert.equal(local(c.start).slice(0, 10), '2027-06-10'); assert.equal(local(c.end).slice(0, 10), '2027-06-12');
+
+  set('רישום עצמי פתוח משעה', '0:00'); set('רישום עצמי פתוח עד שעה', '24:00'); set('ימי המניין', 'א-ש');
+  set('תחילת התקופה', Y.keyToDate_('2026-09-06', tz)); set('סוף התקופה', Y.keyToDate_('2027-12-31', tz));
+  const self = first => Y.kioskSubmit(k, { device: 'mobile', first: first, last: 'כהן' });
+  const now = () => { const x = Y.kioskInit(k, '').closedNow; return x && x.title + '|' + x.text; };
+  at('2026-09-20T10:00:00Z'); assert.equal(now(), null); assert.equal(self('משה').ok, true, 'the eve, at noon');
+  const session = Y.kioskLogin(k, Y.gabbaiPin_()).token;
+  at('2026-09-20T17:00:00Z'); assert.equal(now(), 'גמר חתימה טובה|אין רישום בחג');
+  let x = self('דוד'); assert.equal(x.ok, false); assert(/הדף סגור עד צאת החג \(21\/09 \d\d:\d\d\)/.test(x.message), x.message);
+  assert.throws(() => Y.gabbaiSettings(k, session), /סגור עד צאת החג/); assert.throws(() => Y.kioskLogin(k, Y.gabbaiPin_()), /סגור/);
+  at('2026-09-21T19:00:00Z'); assert.equal(now(), null);                      // Yom Kippur is over: tools open, still not a minyan day
+  const s2 = Y.kioskLogin(k, Y.gabbaiPin_()).token; assert.equal(Y.kioskInit(k, '').noMinyan, true); assert.equal(self('דוד').ok, false);
+  x = Y.kioskSubmit(k, { session: s2, date: '2026-09-21', first: 'דוד', last: 'לוי' }); assert.equal(x.message, 'אין רישום ביום טוב');
+  at('2026-09-12T10:00:00Z'); assert.equal(now(), 'שבת שלום ושנה טובה|אין רישום בשבת ובחג');
+  at('2026-09-26T10:00:00Z'); assert(/^שבת שלום וחג שמח\|הרישום ייפתח במוצאי שבת בשעה \d\d:\d\d$/.test(now()), now());
+  at('2026-09-26T19:00:00Z'); assert.equal(self('יוסף').ok, true, 'Motzaei Shabbat, Chol HaMoed');
+  // the percentages: 6 Sep – 3 Oct without Rosh Hashana (Shabbat, Sunday) and Yom Kippur; Shabbat Simchat Torah counts by its evening
+  at('2026-10-04T10:00:00Z');
+  const days = Array.from(Y.computeStats_(Y.loadCtx_(envY.ss), '2026-09-06', '2026-10-03').days);
+  assert.equal(days.length, 28 - 3); ['2026-09-12', '2026-09-13', '2026-09-21'].forEach(d => assert(!days.includes(d), d)); assert(days.includes('2026-10-03'));
+  console.log('closed on Yom Tov OK');
 }
 
 console.log('\nALL OK');

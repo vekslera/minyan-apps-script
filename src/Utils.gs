@@ -225,8 +225,8 @@ function daysLabel_(days) {
   const L = ['א׳', 'ב׳', 'ג׳', 'ד׳', 'ה׳', 'ו׳', 'מוצאי שבת'];
   return run && days.length > 2 ? L[days[0]] + '–' + L[days[days.length - 1]] : days.map(d => L[d]).join(', ');
 }
-/** Is this date a minyan day (a minyan weekday and not marked "no minyan")? */
-function isMinyanDay_(s, key) { return s.days.indexOf(dow_(key)) >= 0 && !s.excluded.has(key); }
+/** Is this date a minyan day (a minyan weekday, not marked "no minyan", not Yom Tov — Shabbat.gs)? */
+function isMinyanDay_(s, key) { return s.days.indexOf(dow_(key)) >= 0 && !s.excluded.has(key) && !lostToYomTov_(key); }
 /** The last day of the period, as dd/mm/yyyy, when the date is after it (registration is closed); else ''. No end date = never. */
 function periodEnded_(s, key) { return s.end && key > s.end ? fmtKey_(s.end) : ''; }
 /** The first day of the period, as dd/mm/yyyy, when the date is before it (registration is not open yet); else ''. */

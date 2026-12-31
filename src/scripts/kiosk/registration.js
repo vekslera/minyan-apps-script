@@ -29,10 +29,10 @@ function applyInit(info, saved) {
 }
 function refreshClosed() {
   var i = S.info, why = '';
-  if (i.shabbat && S.session) return exitGabbai();            // comes back here without the session
-  show('gabbaiOn', !S.session && !i.shabbat);
-  if (i.shabbat) {
-    why = 'שבת שלום<small>' + (i.days.indexOf(6) >= 0 ? 'הרישום ייפתח במוצאי שבת בשעה ' + i.shabbat : 'אין רישום בשבת') + '</small>';
+  if (i.closedNow && S.session) return exitGabbai();            // comes back here without the session
+  show('gabbaiOn', !S.session && !i.closedNow);
+  if (i.closedNow) {
+    why = i.closedNow.title + '<small>' + i.closedNow.text + '</small>';
   } else if (!S.session) {
     if (i.ended) why = 'הרישום הסתיים<small>תקופת הרישום הסתיימה ב-' + i.ended + '</small>';
     else if (i.opens) why = 'הרישום עוד לא נפתח<small>הרישום ייפתח ב-' + i.opens + '</small>';
