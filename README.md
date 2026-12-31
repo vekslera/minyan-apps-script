@@ -190,7 +190,7 @@ Then upload it with `clasp push` (route B: just save the file).
 |---|---|---|
 | 2 | שם המניין | Shown at the top of the page and in the reports |
 | 3 | תחילת התקופה | First day of the lottery period |
-| 4 | סוף התקופה | Last day of the period |
+| 4 | סוף התקופה | Last day of the period. **Registration closes after it** ([below](#when-the-period-ends)). Empty = never closes |
 | 5 | אחוז נוכחות מינימלי להגרלה | `75` means 75% or more. **`0` = no lottery** (switched off) |
 | 6–7 | רישום עצמי פתוח משעה / עד שעה | Self-registration hours in half-hour steps, e.g. `8:30` and `11:00` (`8`, `8.5` also work). Kept as text. The gabbai can register at any time |
 | 8–9 | מיקום בית הכנסת — קו רוחב / קו אורך | The shul's point. Empty = no location check. Best set by measuring in the shul ([below](#location-check-registering-from-the-shul)) |
@@ -289,6 +289,13 @@ The same tools are in the Sheet's **מניין** menu:
 
 **The נוכחות sheet** has one row per person per day. Its last column, **תאריך עברי**, shows the Hebrew date (e.g. `ח׳ חשוון תשפ״ז`). It is written automatically, for information only: reports and percentages use the date in column A. In a Sheet from before this column existed, new rows get the Hebrew date right after the update; **מניין → הגדרה ראשונית** adds the heading and fills the older rows.
 
+### When the period ends
+
+- **Self-registration closes** on the day after **סוף התקופה**. The page shows "הרישום הסתיים" with the last day, and the server refuses registrations, including "שלח לאישור הגבאי". The last day itself is still open.
+- **Gabbai mode** can still fill in missed days of the period. A day after its end is refused, because it would not be counted.
+- **The review list and the WhatsApp import** keep working, so what is waiting can be finished before the final report and the lottery.
+- **To open registration again,** set new dates in the gabbai tools → **הגדרות** (or in the הגדרות sheet).
+
 ### Gabbai tools page
 
 A web page with the gabbai's work, for when the Sheet isn't at hand. It needs the gabbai code, like gabbai mode.
@@ -378,6 +385,7 @@ Its closing message lists what moved. After that, `gabbaiPin`, `lotteryThreshold
 | Page says "הקישור אינו תקין" | You opened the bare `/exec` address. Use the full link from **מניין → קישור לדף הרישום**. |
 | Google page: "Sorry, unable to open the file at this time / מצטערים, לא ניתן לפתוח את הקובץ כרגע" | The address doesn't belong to an *active* deployment (an old or archived one, or a typo), or several Google accounts are signed in. Check **Deploy → Manage deployments** and compare the deployment ID with yours. Try a private window. In the editor, **Executions / ביצועים** shows a `doGet` row for every request that actually reached the script. |
 | A registration shows "הרישום התקבל ויאושר על ידי הגבאי" | The system wasn't sure who it was, or the person sent it for approval from outside the shul. The entry waits in **מניין → רישומים לבדיקה**; its note says why. |
+| The page says "הרישום הסתיים" | The period is over ([when the period ends](#when-the-period-ends)). For a new period, set its dates in the gabbai tools → **הגדרות**. |
 | "קוד שגוי 3 פעמים — הכניסה נעולה ל-60 שניות" | Wait a minute and type the code carefully; it is case-sensitive. If the code is lost, the Sheet's owner can set a new one: **מניין → שינוי קוד גבאי**. |
 | "ההתחברות למצב גבאי הסתיימה" | The session ended: 30 minutes without activity, or the code was changed. Log in again. |
 | The page stays on "טוען…", or shows a red bar "תקלה בדף" | The browser code failed. The red bar has the error message. If Executions shows `doGet` but no `kioskInit`, it's the browser side: open the page on a computer, press F12 → Console, and look for the error. |

@@ -99,6 +99,20 @@ const shim = `
   await k.screenshot({ path: 'shots/k8-closed.png' });
   await k.close();
   env.userEdit('הגדרות', 'B6', 0); env.userEdit('הגדרות', 'B7', 24);
+  // closed: the period ended yesterday; a new end date opens the form again
+  {
+    const tz = 'Asia/Jerusalem', eRow = env.ss.getSheetByName('הגדרות').data.findIndex(x => x[0] === 'סוף התקופה') + 1;
+    const old = env.ss.getSheetByName('הגדרות').data[eRow - 1][1], last = G.addDays_(today, -1);
+    env.userEdit('הגדרות', 'B' + eRow, G.keyToDate_(last, tz));
+    k = await page(freshKiosk(), { width: 390, height: 700 }, true);
+    const why = (await k.textContent('#closed')).trim();
+    console.log('closed (period ended):', why);
+    if (!why.includes('הרישום הסתיים') || !why.includes(G.fmtKey_(last))) throw new Error('period-ended screen: ' + why);
+    if (await k.isVisible('#form')) throw new Error('form shown after the period ended');
+    await k.screenshot({ path: 'shots/k8c-period-ended.png' });
+    await k.close();
+    env.userEdit('הגדרות', 'B' + eRow, old);
+  }
   // closed: today is not one of the minyan's weekdays
   {
     const dRow = env.ss.getSheetByName('הגדרות').data.findIndex(x => x[0] === 'ימי המניין') + 1;

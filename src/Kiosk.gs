@@ -40,7 +40,7 @@ function kioskInit_(key, session) {
   const roster = peopleForReading_(ss).map(p => ({ id: p.id, first: p.first, last: p.last, aliases: p.aliases,
                                                     hint: p.phone ? p.phone.slice(-3) : '' }));
   return { name: s.name, today: today, dow: dow_(today), minyanDay: s.days.indexOf(dow_(today)) >= 0, days: s.days, open: isOpenHour_(s, tz),
-           from: s.from, to: s.to, noMinyan: s.excluded.has(today), roster: roster, locationCheck: !!shulArea_(),
+           ended: periodEnded_(s, today), from: s.from, to: s.to, noMinyan: s.excluded.has(today), roster: roster, locationCheck: !!shulArea_(),
            session: session ? sessionValid_(key, session) : false };
 }
 
@@ -81,6 +81,8 @@ function kioskSubmit_(key, d) {
       if (!date) return fail('התאריך אינו תקין');
       if (date > today) return fail('אי אפשר לרשום לתאריך עתידי');
     }
+    const ended = periodEnded_(s, date);                      // also in gabbai mode: such a day would never be counted
+    if (ended) return fail('תקופת הרישום הסתיימה ב-' + ended + (gabbai ? '. תקופה חדשה: כלי גבאי ← הגדרות' : ''));
     if (dow_(date) === 6) return fail('אין רישום בשבת');
     if (s.days.indexOf(dow_(date)) < 0) return fail((date === today ? 'היום' : 'ביום זה') + ' אין מניין. המניין מתקיים בימים ' + daysLabel_(s.days));
     if (ctx.excluded.has(date)) return fail('תאריך זה מסומן כיום ללא מניין');

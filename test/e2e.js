@@ -909,4 +909,38 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('Hebrew date column OK');
 }
 
+// ---------- Registration closes when the period ends ----------
+{
+  const envE = makeEnv(), E = envE.ctx, tz = 'Asia/Jerusalem';
+  E.setup();
+  const sh = envE.ss.getSheetByName('הגדרות'), k = envE.props.KIOSK_KEY;
+  const set = (label, v) => envE.userEdit('הגדרות', 'B' + (sh.data.findIndex(x => x[0] === label) + 1), v);
+  set('רישום עצמי פתוח משעה', 0); set('רישום עצמי פתוח עד שעה', 24);
+  // act on a fixed Wednesday, so that no weekday rule gets in the way
+  const wed = '2026-11-11', day = n => E.addDays_(wed, n);
+  envE.now.offsetMs = Date.parse(wed + 'T09:00:00Z') - Date.now();
+  assert.equal(E.todayKey_(tz), wed);
+  const end = n => set('סוף התקופה', n === '' ? '' : E.keyToDate_(day(n), tz));
+  set('תחילת התקופה', E.keyToDate_(day(-20), tz));
+  const self = (first, x) => E.kioskSubmit(k, Object.assign({ device: 'mobile', first: first, last: 'כהן' }, x));
+  const attN = () => envE.ss.getSheetByName('נוכחות').getLastRow(), pendN = () => envE.ss.getSheetByName('לבדיקה').getLastRow();
+  end(0);                                                               // the last day itself is open
+  assert.equal(E.kioskInit(k, '').ended, ''); assert.equal(self('משה').ok, true);
+  end(-1);                                                              // ended yesterday
+  assert.equal(E.kioskInit(k, '').ended, '10/11/2026');
+  const n0 = attN(), p0 = pendN();
+  let x = self('דוד'); assert.equal(x.ok, false); assert(/הסתיימה ב-10\/11\/2026/.test(x.message), x.message);
+  x = self('דוד', { outsideOk: true }); assert.equal(x.ok, false, 'not through "send for approval" either');
+  assert.equal(attN(), n0); assert.equal(pendN(), p0);
+  // gabbai mode: days of the period can still be completed; a day after its end is refused
+  const session = E.kioskLogin(k, E.gabbaiPin_()).token;
+  x = self('דוד', { session: session, date: wed }); assert.equal(x.ok, false); assert(/הסתיימה/.test(x.message));
+  x = self('דוד', { session: session }); assert.equal(x.ok, false, 'no date = today');
+  x = self('דוד', { session: session, date: day(-1) }); assert.equal(x.ok, true); assert.equal(attN(), n0 + 1);
+  end('');                                                              // no end date → nothing to close
+  assert.equal(E.kioskInit(k, '').ended, ''); assert.equal(self('יוסף').ok, true);
+  end(30); assert.equal(self('אברהם').ok, true, 'a new end date opens it again');
+  console.log('period end OK');
+}
+
 console.log('\nALL OK');
