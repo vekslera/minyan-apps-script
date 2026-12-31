@@ -126,6 +126,22 @@ const shim = `
     await k.close();
     env.userEdit('הגדרות', 'B3', old);
   }
+  // closed on Shabbat: no form and no gabbai mode; says when registration opens when Motzaei Shabbat is a minyan day
+  {
+    const dRow = env.ss.getSheetByName('הגדרות').data.findIndex(x => x[0] === 'ימי המניין') + 1, off = env.now.offsetMs;
+    for (const [days, expected] of [['א-ש', /ייפתח במוצאי שבת בשעה \d\d:\d\d/], ['א-ו', /אין רישום בשבת/]]) {
+      env.userEdit('הגדרות', 'B' + dRow, days);
+      env.now.offsetMs = Date.parse('2027-01-01T18:00:00Z') - Date.now();                     // a Friday night
+      k = await page(freshKiosk(), { width: 390, height: 700 }, true);
+      const why = (await k.textContent('#closed')).trim();
+      console.log('closed (Shabbat, ' + days + '):', why);
+      if (!/^שבת שלום/.test(why) || !expected.test(why)) throw new Error('Shabbat screen: ' + why);
+      if (await k.isVisible('#form') || await k.isVisible('#gabbaiOn')) throw new Error('form or gabbai mode shown on Shabbat');
+      if (days === 'א-ש') await k.screenshot({ path: 'shots/k8e-shabbat.png' });
+      await k.close();
+    }
+    env.now.offsetMs = off; env.userEdit('הגדרות', 'B' + dRow, 'א ב ג ד ה ו');
+  }
   // closed: today is not one of the minyan's weekdays
   {
     const dRow = env.ss.getSheetByName('הגדרות').data.findIndex(x => x[0] === 'ימי המניין') + 1;

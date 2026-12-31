@@ -101,7 +101,7 @@ clasp login                # opens a browser: choose the minyan account and allo
 **Push:**
 
 ```bash
-clasp status      # lists what will be uploaded from src/: 19 .gs files, 7 .html files (one in styles/), 28 scripts/…/*.js files, appsscript.json
+clasp status      # lists what will be uploaded from src/: 20 .gs files, 7 .html files (one in styles/), 28 scripts/…/*.js files, appsscript.json
 clasp push -f     # -f overwrites the project's manifest without asking
 ```
 
@@ -113,7 +113,7 @@ clasp push -f     # -f overwrites the project's manifest without asking
 In the script editor (all the files are in the `src/` folder):
 
 1. Click the default file **`Code.gs`** → ⋮ → **Rename / שינוי שם** → `Setup`. Replace its content with the content of `Setup.gs`.
-2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `HebrewColumn`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `Poster`, `Reports`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
+2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `HebrewColumn`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `Poster`, `Reports`, `Shabbat`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
 3. For each `.html` file: **+ → HTML**. Type the name **exactly**, without `.html`: `KioskPage`, `GabbaiPage`, `AdminPage`, `LinkDialog`, `ReportTextDialog`, `BadLinkPage`, then paste. Also `styles/tools` (from `styles/tools.html`, slash included).
 4. For each file in the `scripts` folder: also **+ → HTML** (not Script). Type its path **without `.js`**, slashes included, e.g. `scripts/kiosk/main`. Paste the file's content as it is. All 28 files:
    `scripts/common/dom`, `scripts/common/clipboard`, `scripts/common/timing`, `scripts/common/report`,
@@ -192,7 +192,7 @@ Then upload it with `clasp push` (route B: just save the file).
 | 3 | תחילת התקופה | First day of the lottery period. **Registration is closed before it** ([below](#before-and-after-the-period)). Empty = no such limit |
 | 4 | סוף התקופה | Last day of the period. **Registration closes after it** ([below](#before-and-after-the-period)). Empty = never closes |
 | 5 | אחוז נוכחות מינימלי להגרלה | `75` means 75% or more. **`0` = no lottery** (switched off) |
-| 6–7 | רישום עצמי פתוח משעה / עד שעה | Self-registration hours in half-hour steps, e.g. `8:30` and `11:00` (`8`, `8.5` also work). Kept as text. The gabbai can register at any time |
+| 6–7 | רישום עצמי פתוח משעה / עד שעה | Self-registration hours in half-hour steps, e.g. `8:30` and `11:00` (`8`, `8.5` also work). Kept as text. The gabbai can register at any time. Motzaei Shabbat has its own hours ([Shabbat](#shabbat)) |
 | 8–9 | מיקום בית הכנסת — קו רוחב / קו אורך | The shul's point. Empty = no location check. Best set by measuring in the shul ([below](#location-check-registering-from-the-shul)) |
 | 10 | רדיוס מותר (מטרים) | Self-registration only within this distance; 40–60 is usually right |
 | 11 | סטיית GPS מותרת (מטרים) | How much GPS inaccuracy is forgiven beyond the radius. Empty = half the radius |
@@ -289,6 +289,15 @@ The same tools are in the Sheet's **מניין** menu:
 - **מניין → איתור כפילויות** finds people entered twice. Tick "למזג?" next to the real duplicates, then use **מיזוג הכפילויות המסומנות**.
 
 **The נוכחות sheet** has one row per person per day. Its last column, **תאריך עברי**, shows the Hebrew date (e.g. `ח׳ חשוון תשפ״ז`). It is written automatically, for information only: reports and percentages use the date in column A. In a Sheet from before this column existed, new rows get the Hebrew date right after the update; **מניין → הגדרה ראשונית** adds the heading and fills the older rows.
+
+### Shabbat
+
+- **Closed on Shabbat:** the registration page, gabbai login and the gabbai tools close every Friday at candle lighting and open when Shabbat ends. The page says "שבת שלום". The server refuses too, so a page left open doesn't help. (The Sheet and its **מניין** menu are not blocked.)
+- **Motzaei Shabbat,** when it is one of the minyan's days: registration is open from the end of Shabbat until midnight, whatever the registration hours are, and the page says beforehand when it opens. After midnight the gabbai can still add people, choosing Saturday's date.
+- **The times** are calculated each week (`src/Shabbat.gs`) for the shul's location, or Jerusalem when it isn't set, by [Chabad.org's definitions](https://www.chabad.org/library/article_cdo/aid/3209349/jewish/About-Our-Zmanim-Calculations.htm):
+  - **Start:** candle lighting, 18 minutes before sunset; 40 in Jerusalem and 30 in Haifa (within 12 km of the center).
+  - **End:** the sun 8.5° below the horizon (three small stars), plus the two minutes Chabad.org advises adding.
+- **Yom Tov is not calculated.** Mark its dates as days without a minyan; the eve stays open by the regular hours.
 
 ### Before and after the period
 
@@ -426,6 +435,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `Admin.gs` | WhatsApp import and review (shared by the Sheet dialog and the tools page), registration-link dialog |
 | `Auth.gs` | Gabbai code, login sessions, lockout after 3 wrong codes, changing the code |
 | `Location.gs` | Location check for self-registration: distance to the shul, never storing registrants' coordinates; the gabbai's shul-location tools |
+| `Shabbat.gs` | Closing on Shabbat: candle lighting and the end of Shabbat, calculated for the shul's location |
 | `Matching.gs` | Who-is-this logic: phone first, then fuzzy Hebrew name matching |
 | `Names.gs` | First-name list and nicknames (מנדי = מנחם מענדל …) |
 | `Data.gs` | Reading/writing the People, Attendance and Review sheets |

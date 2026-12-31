@@ -93,6 +93,9 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   other weekdays. Before `s.start` (`periodNotStarted_`) and after `s.end` (`periodEnded_`)
   registration is closed, in gabbai mode too for dates outside the period; the review list and the import stay open.
   Never test `dow_ === 6` alone for "is there a minyan".
+- Shabbat (`Shabbat.gs`): pages, gabbai login and tools are closed from candle lighting to 8.5° (Chabad.org; 6° is only
+  weekday nightfall) + 2 min. On Motzaei Shabbat open until midnight, not by the hours: use `selfOpen_`, not `isOpenHour_`.
+  Tests that need a session must not run at a mocked time inside Shabbat.
 - Scaling: decided on **option C** — a copy per minyan in the minyan's own Google account. New minyanim copy a
   **template** Sheet (code only, never set up or deployed) and follow `docs/INSTALL-he.md`. `deploy-all.ps1` updates
   everything in `minyanim.json`: push from a temp folder (`Secrets.gs` only to the entry with `.clasp.json`'s

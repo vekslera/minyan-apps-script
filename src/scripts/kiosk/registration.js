@@ -29,10 +29,13 @@ function applyInit(info, saved) {
 }
 function refreshClosed() {
   var i = S.info, why = '';
-  if (!S.session) {
+  if (i.shabbat && S.session) return exitGabbai();            // comes back here without the session
+  show('gabbaiOn', !S.session && !i.shabbat);
+  if (i.shabbat) {
+    why = 'שבת שלום<small>' + (i.days.indexOf(6) >= 0 ? 'הרישום ייפתח במוצאי שבת בשעה ' + i.shabbat : 'אין רישום בשבת') + '</small>';
+  } else if (!S.session) {
     if (i.ended) why = 'הרישום הסתיים<small>תקופת הרישום הסתיימה ב-' + i.ended + '</small>';
     else if (i.opens) why = 'הרישום עוד לא נפתח<small>הרישום ייפתח ב-' + i.opens + '</small>';
-    else if (i.dow === 6 && i.minyanDay === false) why = 'שבת שלום<small>אין רישום בשבת</small>';
     else if (i.minyanDay === false) why = 'היום אין מניין<small>המניין מתקיים בימים ' + daysLabel_(i.days) + '</small>';
     else if (i.noMinyan) why = 'היום אין רישום';
     else if (!i.open) why = 'הרישום סגור כעת<small>הרישום פתוח בין השעות ' + fmtHour_(i.from) + ' ל-' + fmtHour_(i.to) + '</small>';

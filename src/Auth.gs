@@ -42,10 +42,17 @@ function verifyPin_(pin) {
 /** Gabbai login: returns a session token (valid 30 minutes after the last use). */
 function kioskLogin(key, pin) {
   checkKey_(key);
+  notOnShabbat_();
   verifyPin_(pin);
   const token = Utilities.getUuid().replace(/-/g, '');
   cache_().put('gs:' + token, sessionGen_(), AUTH.SESSION_SECONDS);
   return { token: token, minutes: AUTH.SESSION_SECONDS / 60, weakCode: String(pin).trim().length < AUTH.MIN_LENGTH };
+}
+
+/** Gabbai mode and the tools page are closed on Shabbat too (Shabbat.gs). */
+function notOnShabbat_() {
+  const why = shabbatClosed_(SpreadsheetApp.getActive().getSpreadsheetTimeZone());
+  if (why) throw new Error(why);
 }
 
 /** Throws SESSION_EXPIRED unless the token is a live session; extends it. */
@@ -54,6 +61,7 @@ function checkSession_(key, token) {
   const c = cache_();
   const v = token && c ? c.get('gs:' + token) : null;
   if (!v || v !== sessionGen_()) throw new Error(SESSION_EXPIRED);
+  notOnShabbat_();
   c.put('gs:' + token, v, AUTH.SESSION_SECONDS);
 }
 function sessionValid_(key, token) { try { checkSession_(key, token); return true; } catch (e) { return false; } }
