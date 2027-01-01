@@ -26,6 +26,6 @@ function hebDate(k) {
   } catch (e) { return ''; }
 }
 function gregDate(k) {
-  try { return new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(keyDate(k)); }
+  try { return new Intl.DateTimeFormat('he-IL', { weekday: 'long', day: 'numeric', month: 'long', year: 'numeric', timeZone: 'UTC' }).format(keyDate(k)).replace('יום שבת', 'מוצאי שבת'); }   // Shabbat itself is never a day of registration
   catch (e) { return shortDate(k); }
 }

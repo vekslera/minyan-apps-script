@@ -6,7 +6,7 @@
 
 /** For gabbaiLink(): {prize, threshold, rebbe, from, to} — from/to as Hebrew dates ("ט״ו בחשוון תשפ״ז"), or ''. */
 function posterInfo_(s) {
-  return { prize: s.prize || '', threshold: s.threshold, rebbe: s.rebbe,
+  return { prize: s.prize || '', threshold: s.adults ? s.threshold : 0, rebbe: s.adults ? s.rebbe : 0,
            from: s.start ? hebDateLong_(s.start) : '', to: s.end ? hebDateLong_(s.end) : '' };
 }
 

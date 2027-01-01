@@ -18,11 +18,11 @@ function gabbaiInit_(key, session) {
   checkKey_(key);
   const ss = SpreadsheetApp.getActive(), tz = ss.getSpreadsheetTimeZone();
   const s = readSettings_(ss, tz);
-  const base = { name: s.name, today: todayKey_(tz), lotteryOn: s.threshold > 0, rebbeOn: s.rebbe > 0 };
+  const base = { name: s.name, today: todayKey_(tz), lotteryOn: s.adults && s.threshold > 0, rebbeOn: s.adults && s.rebbe > 0, who: s.who };
   if (!sessionValid_(key, session)) return Object.assign(base, { session: false });
   return Object.assign(base, {
     // The tile counts names, as the review screen shows them (not entries: one person may wait for several days).
-    session: true, pending: countPendingNames_(ss), minutes: AUTH.SESSION_SECONDS / 60,
+    session: true, kidsPending: s.kids ? kidsWaiting_(ss).length : 0, pending: countPendingNames_(ss), minutes: AUTH.SESSION_SECONDS / 60,
     period: s.start && s.end ? { start: fmtKey_(s.start), end: fmtKey_(s.end), threshold: s.threshold, rebbe: s.rebbe } : null,
   });
 }

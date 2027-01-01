@@ -107,7 +107,10 @@ function kidsSimilar(key, q) {
   const ss = SpreadsheetApp.getActive(), s = readSettings_(ss, ss.getSpreadsheetTimeZone());
   const first = typedName_(q.first), last = typedName_(q.last);
   if (!s.kids || !validPhone_(normPhone_(q.phone)) || !hasName_(first) || !hasName_(last)) return [];
-  return kidsForReading_(ss, s).map(k => ({ k: k, like: kidLike_(k, first, last) })).filter(x => x.like)
+  return similarKids_(kidsForReading_(ss, s), first, last);
+}
+function similarKids_(kids, first, last) {
+  return kids.map(k => ({ k: k, like: kidLike_(k, first, last) })).filter(x => x.like)
     .sort((a, b) => b.like - a.like).slice(0, KIDS_PAGE.MAX_ASK)
     .map(x => ({ id: x.k.id, first: x.k.first, last: x.k.last, parent: hasName_(x.k.parent) ? x.k.parent : '' }));
 }
@@ -177,19 +180,14 @@ function kidsSubmit_(key, d) {
     tooBig.map(marked).filter(Boolean).forEach(k => { k.status = KID_BIG; changed.add(k); });
     const sh = sheet_(ss, SH.KIDS);
     changed.forEach(k => sh.getRange(k.row, KQ.PARENT + 1, 1, 4).setValues([[k.parent, k.phones.join('; '), k.notMine.join('; '), k.status]]));
-    if (fresh.length) {
-      PropertiesService.getDocumentProperties().setProperty('NEXT_KID', String(next));
-      const at = rows.length + 2;
-      sh.getRange(at, 1, fresh.length, KIDS_HDR.length).setValues(fresh.map(k => [k.id, k.last, k.first, k.parent, k.phones.join('; '), '', '', new Date(), '']));
-      fresh.forEach((k, i) => { k.row = at + i; kids.push(k); });
-    }
-    if (changed.size || fresh.length) cachePutJson_(CACHE_KEYS.KIDS, kids);
+    if (changed.size) cachePutJson_(CACHE_KEYS.KIDS, kids);
+    addKids_(ss, rows, kids, fresh);
 
     // Attendance, or a request for approval. Each child counts once an evening, whoever registers.
     const unique = came.filter((k, i) => came.indexOf(k) === i), todo = unique.filter(k => !here.has(k.id)), now = new Date();
-    const by = [parent.first, parent.last].join(' ') + ' · ' + fmtPhone_(parent.phone), day = keyToDate_(gate.date, tz);
+    const by = [parent.first, parent.last].join(' ') + ' · ' + fmtPhone_(parent.phone);
     if (gate.locNote) queueKids_(ss, tz, todo, gate, by, now);
-    else appendRows_(sheet_(ss, SH.KIDS_ATT), todo.map(k => [day, k.id, kidName_(k), gate.source, by, now, attHebrew_(gate.date, tz)]));
+    else appendRows_(sheet_(ss, SH.KIDS_ATT), todo.map(k => kidAttRow_(gate.date, tz, k.id, kidName_(k), gate.source, by, now)));
 
     const self = kidsParentEntry_(ctx, parent, d, gate, me);
     flushCtx_(ctx);
@@ -201,6 +199,19 @@ function kidsSubmit_(key, d) {
 }
 
 function kidName_(k) { return [k.first, k.last].filter(Boolean).join(' '); }
+
+function kidAttRow_(date, tz, id, name, source, by, now) { return [keyToDate_(date, tz), id, name, source, by, now, attHebrew_(date, tz)]; }
+
+/** Writes new children under the list. rows = the sheet's rows as read, kids = the children in it (updated, and cached). */
+function addKids_(ss, rows, kids, fresh) {
+  if (!fresh.length) return;
+  const at = rows.length + 2, last = Number(fresh[fresh.length - 1].id.replace(/\D/g, ''));
+  PropertiesService.getDocumentProperties().setProperty('NEXT_KID', String(last + 1));
+  sheet_(ss, SH.KIDS).getRange(at, 1, fresh.length, KIDS_HDR.length)
+    .setValues(fresh.map(k => [k.id, k.last, k.first, k.parent, k.phones.join('; '), '', '', new Date(), '']));
+  fresh.forEach((k, i) => { k.row = at + i; kids.push(k); });
+  cachePutJson_(CACHE_KEYS.KIDS, kids);
+}
 
 /** Children sent for approval from outside: each waits once per date. */
 function queueKids_(ss, tz, kids, gate, by, now) {

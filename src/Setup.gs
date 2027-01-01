@@ -39,16 +39,16 @@ function onOpen() {
   // A Sheet that was never set up (e.g. just copied from the template): point to the first step.
   try { const ss = SpreadsheetApp.getActive(); if (!ss.getSheetByName(SH.SETTINGS)) ss.toast('להתחלה: תפריט פעילות ← הגדרה ראשונית', 'ברוכים הבאים', 30); } catch (e) {}
   // A switched-off tool (threshold 0) stays in the menu, marked "(כבוי)"; choosing it explains how to switch it on.
-  let lotteryOn = true, rebbeOn = true, kidsOn = false;
-  try { const ss = SpreadsheetApp.getActive(), s = readSettings_(ss, ss.getSpreadsheetTimeZone()); lotteryOn = s.threshold > 0; rebbeOn = s.rebbe > 0; kidsOn = s.kids; } catch (e) {}
+  let lotteryOn = true, rebbeOn = true, kidsOn = false, adultsOn = true;
+  try { const ss = SpreadsheetApp.getActive(), s = readSettings_(ss, ss.getSpreadsheetTimeZone()); adultsOn = s.adults; lotteryOn = adultsOn && s.threshold > 0; rebbeOn = adultsOn && s.rebbe > 0; kidsOn = s.kids; } catch (e) {}
   const menu = SpreadsheetApp.getUi().createMenu('פעילות')
     .addItem('קישור לדף הרישום', 'menuKioskLink')
     .addItem('כתובת דף הרישום (הדבקה)', 'menuWebUrl')
     .addItem('רישומים לבדיקה', 'menuReview')
     .addItem('ייבוא רשימה מוואטסאפ', 'menuImport')
     .addSeparator()
-    .addItem('דוח שבועי', 'menuWeekly')
-    .addItem('דוח סופי לתקופה', 'menuFinal')
+    .addItem(adultsOn ? 'דוח שבועי' : 'דוח שבועי (כבוי)', 'menuWeekly')
+    .addItem(adultsOn ? 'דוח סופי לתקופה' : 'דוח סופי לתקופה (כבוי)', 'menuFinal')
     .addItem(rebbeOn ? 'דוח לרבי' : 'דוח לרבי (כבוי)', 'menuRebbe')
     .addItem(lotteryOn ? 'הגרלה' : 'הגרלה (כבוי)', 'menuDraw')
     .addSeparator()
@@ -277,6 +277,8 @@ function writeHelp_(sh) {
     ['מי נרשם (בהגדרות): מבוגרים, ילדים, או מבוגרים וילדים. כשנרשמים ילדים נוספים הגיליונות "ילדים", "נוכחות ילדים" ו"ילדים לבדיקה", נפרדים מאלה של המבוגרים. אחרי שינוי ישירות בגיליון הגדרות מריצים שוב: פעילות ← הגדרה ראשונית.'],
     ['רשימת ילדים קיימת: מדביקים בגיליון "ילדים" שם משפחה, שם הילד ושם ההורה (עמודות B עד D), ואז פעילות ← סידור רשימת הילדים. כל ילד מקבל מזהה, ושורות כפולות נמחקות רק אחרי אישור. את עמודת המזהה לא ממלאים ולא משנים.'],
     ['רישום ילדים על ידי ההורים: ההורה מקיש טלפון (בפעם הראשונה גם שם), רואה את הילדים שלו, מסמן מי הגיע ולוחץ "רישום". ילד שחסר מוסיפים ב"הוספת ילד". "לא שלי" מסיר את הילד מהטלפון הזה בלבד; "גדול מדי" מפסיק להציג אותו לכולם (לביטול: מוחקים את הסטטוס בגיליון "ילדים"). ילד שנרשם על ידי שני הורים נספר פעם אחת. עם קישור לקבוצת וואטסאפ בהגדרות מופיע אחרי הרישום כפתור הצטרפות.'],
+    ['רישום ילדים על ידי המארגנים: במצב גבאי בדף הרישום מקלידים חלק משם הילד, המשפחה או ההורה ומקישים על הילד. "ביטול" (בשתי הקשות) מוחק את הרישום של אותו יום. ילד שאינו ברשימה מוסיפים ב"ילד חדש"; שם ההורה אינו חובה. אפשר גם לתאריכים קודמים.'],
+    ['ילדים שנשלחו לאישור מחוץ לבית הכנסת: כלי גבאי ← ילדים לאישור. מאשרים או דוחים כל ילד, או "אישור הכול". כשנרשמים ילדים בלבד, הדוחות, ההגרלה ושאר הכלים של המבוגרים מסומנים "כבוי".'],
     ['חשבון Google של הפעילות: נרשם אוטומטית בגיליון הגדרות בהגדרה ראשונית, ואינו לעריכה.'],
     ['תקלות: תקלה בדף או בכלי הגבאי נשלחת מיד כהתראה למפתח (בדיקה: פעילות ← שליחת התראת בדיקה למפתח), ופעם ביום נבדק שהכול תקין (למשל שיש רישומים ושהתקופה לא הסתיימה). בהתראה אין שמות, טלפונים או מיקומים.'],
     ['דף QR להדפסה: כלי הגבאי ← קישור ו-QR ← "דף QR להדפסה (PDF)". דף A4 עם שם הפעילות, ההגרלה (הפרס והאחוז), הדוח לרבי, תאריכי הרישום בעברית, קוד QR, הוראות רישום, ולמי לפנות: הגבאי (שם וטלפון) והמפתח. הפרס, האחוזים והתאריכים — בכלי הגבאי ← הגדרות. מורידים כ-PDF ומדפיסים, או משתפים.'],

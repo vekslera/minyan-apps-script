@@ -46,7 +46,7 @@ function refreshClosed() {
   $('closed').innerHTML = why;
   show('closed', !!why);
   if (!$('done').hidden || !$('where').hidden) return;
-  show('form', !why);
+  show('form', !why && !(orgOn() && kidsWho() === 'kids'));    // organizers of children use the search (organizer.js)
 }
 // ---------- Submit ----------
 function showMsg(t) { $('msg').className = 'msg err'; $('msg').textContent = t; show('msg', !!t); }
@@ -138,7 +138,7 @@ function reset() {
   show('done', false);
   show('where', false);
   refreshClosed();
-  if (S.session) $('phone').focus();
+  if (S.session && !orgOn()) $('phone').focus();
   prefillPhone();
   startEarlyLocation();
 }

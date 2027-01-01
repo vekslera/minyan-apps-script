@@ -15,6 +15,7 @@ function gabbaiUi(on) {
   show('toolsLink', on && !!TOOLS_URL);
   if (TOOLS_URL) $('toolsLink').href = TOOLS_URL;
   if (on) { $('date').value = S.info.today; $('date').max = S.info.today; }
+  orgStart();                                                  // organizer.js
 }
 function openPin() { $('pin').value = ''; show('pinMsg', false); show('pinDlg', true); $('pin').focus(); }
 function checkPin() {

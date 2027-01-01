@@ -120,6 +120,26 @@ window.onerror = function (msg, src, line) {
     <div class="loading" id="loading">טוען…</div>
     <div class="closed" id="closed" hidden></div>
 
+    <div id="org" hidden>
+      <div class="org-head"><span class="kids-title">רישום ילדים</span><span id="orgCount"></span></div>
+      <a class="org-waiting" id="orgWaiting" href="#" target="_top" hidden></a>
+      <input id="orgSearch" type="text" autocomplete="off" aria-label="חיפוש ילד" placeholder="שם הילד, משפחה או הורה">
+      <div class="msg err" id="orgMsg" hidden style="margin-top:10px"></div>
+      <div id="orgList"></div>
+      <button class="kid-new" id="orgNew" type="button">+ ילד חדש</button>
+      <div class="kid-form" id="orgForm" hidden>
+        <div id="orgFields">
+          <label class="field"><span>שם הילד <b class="req">*</b></span><input id="orgFirst" type="text" maxlength="40"></label>
+          <label class="field"><span>שם משפחה <b class="req">*</b></span><input id="orgLast" type="text" maxlength="40"></label>
+          <label class="field"><span>שם ההורה <small>(אם ידוע)</small></span><input id="orgParent" type="text" maxlength="40"></label>
+          <button class="primary" id="orgOk" type="button">הוספה ורישום</button>
+          <button class="link" id="orgNo" type="button">ביטול</button>
+        </div>
+        <div id="orgAsk" hidden></div>
+      </div>
+      <div class="org-adult" id="orgAdult" hidden>רישום מבוגר, או הורה עם הילדים שלו</div>
+    </div>
+
     <form id="form" autocomplete="off" novalidate hidden>
       <label class="field"><span>טלפון נייד <small id="phoneNote">(מספיק בפעמים הבאות)</small></span>
         <input id="phone" class="tel" type="tel" inputmode="tel" maxlength="20" placeholder="05X-XXXXXXX" autocomplete="off"></label>
@@ -209,6 +229,7 @@ var TOOLS_URL = '__TOOLS__';
 <script data-include="scripts/kiosk/lookup.js"></script>
 <script data-include="scripts/kiosk/registration.js"></script>
 <script data-include="scripts/kiosk/kids.js"></script>
+<script data-include="scripts/kiosk/organizer.js"></script>
 <script data-include="scripts/kiosk/gabbaiMode.js"></script>
 <script data-include="scripts/kiosk/myPhone.js"></script>
 <script data-include="scripts/kiosk/location.js"></script>

@@ -101,7 +101,7 @@ clasp login                # opens a browser: choose the minyan account and allo
 **Push:**
 
 ```bash
-clasp status      # lists what will be uploaded from src/: 24 .gs files, 8 .html files (two in styles/), 30 scripts/…/*.js files, appsscript.json
+clasp status      # lists what will be uploaded from src/: 25 .gs files, 8 .html files (two in styles/), 32 scripts/…/*.js files, appsscript.json
 clasp push -f     # -f overwrites the project's manifest without asking
 ```
 
@@ -113,13 +113,13 @@ clasp push -f     # -f overwrites the project's manifest without asking
 In the script editor (all the files are in the `src/` folder):
 
 1. Click the default file **`Code.gs`** → ⋮ → **Rename / שינוי שם** → `Setup`. Replace its content with the content of `Setup.gs`.
-2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `HebrewColumn`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `PersonDays`, `Poster`, `Reports`, `Shabbat`, `Utils`, `WhatsApp`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
+2. For each of the other `.gs` files (`Account`, `Admin`, `Auth`, `Children`, `Config`, `Data`, `Duplicates`, `Gabbai`, `HebrewCalendar`, `HebrewColumn`, `KidsOrganizer`, `KidsRegister`, `Kiosk`, `Location`, `Matching`, `Names`, `Notify`, `PersonDays`, `Poster`, `Reports`, `Shabbat`, `Utils`, `WhatsApp`, `Wording`): **Files / קבצים → + → Script / סקריפט**. Type the name **without `.gs`** and paste the content.
 3. For each `.html` file: **+ → HTML**. Type the name **exactly**, without `.html`: `KioskPage`, `GabbaiPage`, `AdminPage`, `LinkDialog`, `ReportTextDialog`, `BadLinkPage`, then paste. Also `styles/tools` and `styles/kids` (from `styles/tools.html` and `styles/kids.html`, slash included).
 4. For each file in the `scripts` folder: also **+ → HTML** (not Script). Type its path **without `.js`**, slashes included, e.g. `scripts/kiosk/main`. Paste the file's content as it is. All 30 files:
    `scripts/common/dom`, `scripts/common/clipboard`, `scripts/common/timing`, `scripts/common/report`,
-   `scripts/kiosk/helpers`, `scripts/kiosk/deviceDetection`, `scripts/kiosk/hebrewDate`, `scripts/kiosk/lookup`, `scripts/kiosk/registration`, `scripts/kiosk/kids`, `scripts/kiosk/gabbaiMode`, `scripts/kiosk/myPhone`, `scripts/kiosk/location`, `scripts/kiosk/main`,
+   `scripts/kiosk/helpers`, `scripts/kiosk/deviceDetection`, `scripts/kiosk/hebrewDate`, `scripts/kiosk/lookup`, `scripts/kiosk/registration`, `scripts/kiosk/kids`, `scripts/kiosk/organizer`, `scripts/kiosk/gabbaiMode`, `scripts/kiosk/myPhone`, `scripts/kiosk/location`, `scripts/kiosk/main`,
    `scripts/admin/helpers`, `scripts/admin/import`, `scripts/admin/review`, `scripts/admin/main`,
-   `scripts/gabbai/main`, `scripts/gabbai/reports`, `scripts/gabbai/draw`, `scripts/gabbai/duplicates`, `scripts/gabbai/person`, `scripts/gabbai/link`, `scripts/gabbai/poster`, `scripts/gabbai/shul`, `scripts/gabbai/settings`, `scripts/gabbai/pin`,
+   `scripts/gabbai/main`, `scripts/gabbai/reports`, `scripts/gabbai/draw`, `scripts/gabbai/duplicates`, `scripts/gabbai/person`, `scripts/gabbai/kidsPending`, `scripts/gabbai/link`, `scripts/gabbai/poster`, `scripts/gabbai/shul`, `scripts/gabbai/settings`, `scripts/gabbai/pin`,
    `scripts/dialogs/linkDialog`, `scripts/dialogs/reportText`.
 5. No `Secrets` file is needed: the page address is pasted in **פעילות → כתובת דף הרישום (הדבקה)**, and everything else is configured in the הגדרות sheet and on the gabbai tools page.
 6. The manifest: **Project Settings / הגדרות הפרויקט** (⚙) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace its content with the content of `src/appsscript.json`. It sets the time zone (Israel) and how the page is published.
@@ -313,7 +313,7 @@ The same tools are in the Sheet's **פעילות** menu:
 
 ### Children
 
-For an activity where children are counted: parents register their own children, each on their own phone. **In progress:** the parent's screen works; approving requests from outside and the organizers' child search come next. Until then, requests only wait in **ילדים לבדיקה**. The whole design: [docs/superpowers/specs](docs/superpowers/specs/2026-12-31-children-registration-design.md).
+For an activity where children are counted: parents register their own children, each on their own phone. Organizers help the rest in gabbai mode. Still to come: editing a child on the tools page, and QR sheets for children. The whole design: [docs/superpowers/specs](docs/superpowers/specs/2026-12-31-children-registration-design.md).
 
 - **Switch it on.** Gabbai tools → **הגדרות** → **מי נרשם**, or the same row in the הגדרות sheet and then **פעילות → הגדרה ראשונית**. This adds three tabs, separate from the adults': **ילדים** (the list), **נוכחות ילדים** and **ילדים לבדיקה**. Switching back to adults leaves the tabs and their contents in place.
 - **Bring in an existing list.**
@@ -333,7 +333,14 @@ For an activity where children are counted: parents register their own children,
 - **Once an evening:** a child registered by two parents counts once.
 - **From outside the shul,** as for adults: try again or send for approval. New children are saved in the list at once; only their attendance waits. Without a shul point in the settings there is no location check, e.g. for a study in homes.
 - **Adults and children:** an adult without a phone can register only himself. The adult's own attendance follows the usual rules, including review; the children are registered either way. Children never appear in the adults' reports or lottery.
-- **Gabbai mode** opens the same screen, also for past dates, with the parent's phone number.
+- **What an organizer does,** in gabbai mode on the registration page (the gabbai code; any device, no location check, past dates too):
+  1. Types part of the child's name, the surname or the parent's name, and taps the child. The child is registered at once. The number registered that day shows at the top.
+  2. **ביטול** next to a registered child takes the registration back, after a second tap. It deletes the child's row for that day, whoever registered them.
+  3. **+ ילד חדש** adds a child who isn't on the list and registers them. The parent's name is optional. If a similar child exists, the page asks "האם זה אותו ילד?" first.
+  - Such a child isn't linked to a phone. A parent whose surname and first name match is offered the child next time; any other parent finds them with **הוספת ילד**.
+  - Where adults register too, the usual form is below the search.
+- **Requests from outside:** gabbai tools → **ילדים לאישור** (the gabbai bar on the registration page also links to it when something waits). Each parent's request shows the phone, the date and the distance; approve or reject each child, or **אישור הכול** with a second tap. Registering the child in gabbai mode also closes the request.
+- **Where only children register,** the adults' tools (review, WhatsApp import, reports, lottery, one person's attendance, duplicates) are shown as "כבוי". Children's lists, prizes and lotteries will come later.
 
 ### Gabbai tools page
 
@@ -352,6 +359,7 @@ A web page with the gabbai's work, for when the Sheet isn't at hand. It needs th
     - Tap a past day to tick or untick it, then **שמירה**. Nothing changes before that; leaving with unsaved changes asks for a second tap.
     - Only past minyan days within the period can be changed. Days without a minyan are grey; today is registered on the registration page.
     - A ticked day is a normal row in נוכחות (source `גבאי`, "סומן בלוח הנוכחות"). Unticking **deletes** that day's row; ticking it again doesn't bring back who registered it and when.
+  - **ילדים לאישור** — children's requests sent from outside the shul; shown only where children register ([Children](#children)).
   - **כפילויות** — pairs that look like one person. Tick "למזג" and choose which record to keep (the one with more days is preselected); attendance moves to it.
   - **קישור ו-QR** — the registration link with a QR code, copy and share, and **דף QR להדפסה (PDF)**: an A4 sign to print and hang in the shul, or to send.
     - **On the sign**, top to bottom:
@@ -484,6 +492,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `Duplicates.gs` | Finding and merging duplicate people (shared by the Sheet menu and the tools page) |
 | `Wording.gs` | "פעילות" instead of "מניין": the older labels and phrases that are still read in existing Sheets, and how `setup` rewrites them |
 | `KidsRegister.gs` | Children on the registration page: which to offer a parent, "is it the same child?", registering, sending for approval |
+| `KidsOrganizer.gs` | Children for the organizers: the list for the search, registering and taking back, a new child, approving requests from outside; marks the adults' tools "כבוי" where only children register |
 | `Utils.gs` | Dates, settings, keys, private-settings loader, small helpers |
 | `Account.gs` | The read-only row with the minyan's Google account (filled in by setup, put back if edited) |
 | `Poster.gs` | The QR sign's data besides the link: the prize, both thresholds, the period as Hebrew dates (`hebDateLong_`) |
@@ -491,13 +500,13 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `KioskPage.html` | The registration page: markup and styles |
 | `GabbaiPage.html` | The gabbai tools page: markup and styles |
 | `AdminPage.html` | Import + review dialog in the Sheet: markup |
-| `styles/kids.html` | Styles of the children's list on the registration page |
+| `styles/kids.html` | Styles of the children's list and the organizers' search on the registration page |
 | `styles/tools.html` | Styles of the import and review screens, shared by `AdminPage` and `GabbaiPage` |
 | `LinkDialog.html`, `ReportTextDialog.html`, `BadLinkPage.html` | Small dialogs/pages |
 | `scripts/common/dom.js`, `clipboard.js`, `timing.js`, `report.js` | Browser helpers shared by the pages; `timing.js` = the `&debug=1` timing panel; `report.js` = tells the maintainer about a failed call or a page error |
-| `scripts/kiosk/*.js` | Registration page: `helpers`, `deviceDetection`, `hebrewDate`, `lookup` (live suggestions), `registration` (submit/confirmation), `kids` (a parent's children), `gabbaiMode`, `myPhone` (remembered number on a phone), `location` (location check, "outside the shul" panel, gabbai test), `main` (state + `startKiosk()`) |
+| `scripts/kiosk/*.js` | Registration page: `helpers`, `deviceDetection`, `hebrewDate`, `lookup` (live suggestions), `registration` (submit/confirmation), `kids` (a parent's children), `organizer` (gabbai mode: search and register children), `gabbaiMode`, `myPhone` (remembered number on a phone), `location` (location check, "outside the shul" panel, gabbai test), `main` (state + `startKiosk()`) |
 | `scripts/admin/*.js` | Import and review screens: `helpers`, `import`, `review` (used by both pages), `main` (the Sheet dialog's tabs + `startAdmin()`) |
-| `scripts/gabbai/*.js` | Gabbai tools page: `main` (login, navigation + `startGabbai()`), `reports`, `draw`, `duplicates`, `person` (the attendance calendar), `link`, `poster` (the printable QR sign, PDF), `shul` (the shul's location), `settings`, `pin` |
+| `scripts/gabbai/*.js` | Gabbai tools page: `main` (login, navigation + `startGabbai()`), `reports`, `draw`, `duplicates`, `person` (the attendance calendar), `kidsPending` (children waiting for approval), `link`, `poster` (the printable QR sign, PDF), `shul` (the shul's location), `settings`, `pin` |
 | `scripts/dialogs/*.js` | `linkDialog` (QR + copy), `reportText` (copy) |
 | `appsscript.json` | Manifest (time zone, V8, web-app access) |
 | `Secrets.gs.example` | Template for your private `Secrets.gs` |
@@ -545,6 +554,7 @@ node test/e2e.js           # end-to-end: registration, import, review, reports, 
 node test/hebcal_check.js  # Hebrew calendar vs. the ICU calendar, 2023–2028
 node test/ui.js            # renders the pages in Chromium; needs:  npm install playwright
 node test/kids.js          # a parent registers children: phone, tablet, from outside, adults and children (Playwright)
+node test/organizer.js     # organizers: child search, taking back, a new child, approvals, tools switched off (Playwright)
 node test/device.js        # device detection with emulated iPhone/Android/iPad/desktop browsers (Playwright)
 node test/mobile.js        # personal-phone flow: optional, remembered, "זה לא אני", gabbai mode, shul tablet (Playwright)
 node test/location.js      # location check with emulated GPS: inside, outside + retry, send for approval, no permission, computer (Playwright)
@@ -689,7 +699,7 @@ When something goes wrong in any minyan, the maintainer gets an **email**. The G
 - no page address;
 - the period ends in 7 days or tomorrow, or ended in the last 3 days;
 - **no registration at all on the last 3 minyan days** (usually a broken page or link);
-- 20 or more names waiting for review.
+- 20 or more names waiting for review, or 20 or more children waiting for approval.
 
 If the gabbai also runs setup from his account, there are two triggers, but the check runs once a day.
 

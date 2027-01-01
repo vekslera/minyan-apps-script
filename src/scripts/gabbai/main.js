@@ -7,10 +7,10 @@ var S = { view: '', session: '', info: null, seen: 0,
           imp: null, groups: [], people: [], byId: {}, dec: {}, errors: {}, busy: false,   // import/review
           dups: [], drawArmed: false };
 var IDLE_MS = 30 * 60 * 1000;
-var TITLES = { login: 'כלי גבאי', home: 'כלי גבאי', review: 'רישומים לבדיקה', import: 'ייבוא מוואטסאפ',
+var TITLES = { login: 'כלי גבאי', home: 'כלי גבאי', review: 'רישומים לבדיקה', kids: 'ילדים לאישור', import: 'ייבוא מוואטסאפ',
                weekly: 'דוח שבועי', final: 'סיכום התקופה', rebbe: 'דוח לרבי', draw: 'הגרלה', dups: 'כפילויות', person: 'נוכחות לפי אדם',
                link: 'קישור לדף הרישום', shul: 'מיקום בית הכנסת', settings: 'הגדרות', pin: 'שינוי קוד גבאי' };
-var NOTES = { login: 'loginNote', home: 'homeNote', review: 'revNote', import: 'importNote', weekly: 'weeklyNote',
+var NOTES = { login: 'loginNote', home: 'homeNote', review: 'revNote', kids: 'kidsNote', import: 'importNote', weekly: 'weeklyNote',
               final: 'finalNote', rebbe: 'rebbeNote', draw: 'drawNote', dups: 'dupsNote', person: 'personNote', link: 'linkNote', shul: 'shulNote', settings: 'settingsNote', pin: 'pinNote' };
 
 function store(name, val) { try { if (val == null) sessionStorage.removeItem(name); else sessionStorage.setItem(name, val); } catch (e) {} }
@@ -44,6 +44,7 @@ function go(v) {
   if (v === 'home') refreshHome();
   else if (v === 'review') loadReview();
   else if (v === 'import') renderImportBar();
+  else if (v === 'kids') loadKidRequests();
   else if (v === 'weekly') openWeekly();
   else if (v === 'final') openFinal();
   else if (v === 'rebbe') openRebbe();
@@ -69,9 +70,13 @@ function setInfo(info) {
   $('sub').textContent = info.name || '';
   $('cnt').textContent = info.pending; show('cnt', info.pending > 0);
   $('period').textContent = info.period ? '· תקופה: ' + info.period.start + ' – ' + info.period.end + ' · ' +
-    (info.lotteryOn ? 'הגרלה מ-' + info.period.threshold + '%' : 'הגרלה: כבויה') : '';
-  offTile('draw', !info.lotteryOn, 'ההגרלה כבויה (אחוז 0 בהגדרות)');
-  offTile('rebbe', !info.rebbeOn, 'הדוח כבוי (אחוז 0 בהגדרות)');
+    (info.who === 'kids' ? 'ילדים' : info.lotteryOn ? 'הגרלה מ-' + info.period.threshold + '%' : 'הגרלה: כבויה') : '';
+  var kidsOnly = info.who === 'kids', why = 'כאן נרשמים ילדים בלבד';
+  show('kidsTile', info.who !== 'adults');
+  $('kidsCnt').textContent = info.kidsPending; show('kidsCnt', info.kidsPending > 0);
+  ['review', 'import', 'weekly', 'final', 'person', 'dups'].forEach(function (v) { offTile(v, kidsOnly, why); });
+  offTile('draw', !info.lotteryOn, kidsOnly ? why : 'ההגרלה כבויה (אחוז 0 בהגדרות)');
+  offTile('rebbe', !info.rebbeOn, kidsOnly ? why : 'הדוח כבוי (אחוז 0 בהגדרות)');
 }
 /** A switched-off tool stays on the home screen, disabled, with "כבוי" and how to switch it on. */
 function offTile(v, off, why) {

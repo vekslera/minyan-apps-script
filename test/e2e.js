@@ -1341,4 +1341,50 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('children: registration by a parent OK');
 }
 
+// ---------- Children: the organizers ----------
+{
+  const envO = makeEnv(), O = envO.ctx, tz = 'Asia/Jerusalem'; O.setup();
+  envO.now.offsetMs = Date.parse('2026-12-12T18:00:00Z') - Date.now();
+  const k = envO.props.KIOSK_KEY, tab = n => envO.ss.getSheetByName(n), st = tab('הגדרות');
+  const set = (l, v) => envO.userEdit('הגדרות', 'B' + (st.data.findIndex(x => x[0] === l) + 1), v);
+  const W = (fn, ...a) => { O.__webContext = true; try { return noDates(O[fn](k, ...a)); } finally { O.__webContext = false; } };
+  set('תחילת התקופה', O.keyToDate_('2026-11-01', tz)); set('סוף התקופה', O.keyToDate_('2027-03-01', tz)); set('ימי הפעילות', 'ש');
+  const s = W('kioskLogin', O.gabbaiPin_()).token;
+  assert.throws(() => W('gabbaiKids', s, ''), /לא נרשמים ילדים/); assert.equal(W('gabbaiInit', s).who, 'adults');
+  set('מי נרשם', 'ילדים'); O.setup();
+  const kids = tab('ילדים'), att = tab('נוכחות ילדים'), pend = tab('ילדים לבדיקה');
+  [['ישראלי', 'שמעון', 'ראובן', '0521111111'], ['ישראלי', 'לוי', 'ראובן', ''], ['לדוגמה', 'אשר', '', '']].forEach((r, i) => r.forEach((v, j) => kids.set(i + 2, j + 2, v)));
+  const seen = d => att.data.slice(1).filter(r => O.toKey_(r[0], tz) === d).map(r => r[1]).join(), D = '2026-12-12', PAST = '2026-12-05';
+  assert.throws(() => W('gabbaiKids', 'x', ''), /כניסה מחדש/); assert.throws(() => W('gabbaiKidSet', 'x', { id: 'C001' }), /כניסה מחדש/); assert.throws(() => W('gabbaiKidsResolve', 'x', []), /כניסה מחדש/);
+  let r = W('gabbaiKids', s, ''); assert.equal(r.date, D); assert.deepEqual(r.kids.map(x => [x.id, x.first, x.parent]), [['C001', 'שמעון', 'ראובן'], ['C002', 'לוי', 'ראובן'], ['C003', 'אשר', '']]); assert(!/0521/.test(JSON.stringify(r)), 'no phones');
+  // a tap registers, once; taken back; a past date; a day without an activity
+  assert.deepEqual(W('gabbaiKidSet', s, { id: 'C001', date: D, on: true }).here, ['C001']); W('gabbaiKidSet', s, { id: 'C001', date: D, on: true }); assert.equal(seen(D), 'C001'); assert.equal(att.data[1][3], 'גבאי');
+  W('gabbaiKidSet', s, { id: 'C002', date: PAST, on: true }); assert.equal(seen(PAST), 'C002'); assert.deepEqual(W('gabbaiKids', s, PAST).here, ['C002']);
+  assert.deepEqual(W('gabbaiKidSet', s, { id: 'C001', date: D, on: false }).here, []); assert.equal(seen(D), ''); assert.equal(seen(PAST), 'C002');
+  assert(/אין פעילות/.test(W('gabbaiKidSet', s, { id: 'C001', date: '2026-12-09', on: true }).message)); assert.equal(W('gabbaiKidSet', s, { id: 'C999', date: D, on: true }).ok, false);
+  // a new child: asks when there is a similar one; the parent's name may be empty; sent twice = one child
+  r = W('gabbaiKidNew', s, { first: 'שימי', last: 'ישראלי', parent: '', date: D }); assert.equal(r.similar[0].id, 'C001'); assert.equal(kids.getLastRow(), 4);
+  assert.equal(W('gabbaiKidNew', s, { first: '', last: 'ישראלי', date: D }).ok, false);
+  const twin = { first: 'שימי', last: 'ישראלי', parent: '', date: D, sure: true }; r = W('gabbaiKidNew', s, twin); assert.equal(r.kid.id, 'C004'); W('gabbaiKidNew', s, twin);
+  assert.equal(kids.getLastRow(), 5); assert.equal(seen(D), 'C004');
+  r = W('gabbaiKidNew', s, { first: 'נפתלי', last: 'חדשים', parent: 'יוסף', date: D }); assert.equal(r.kid.id, 'C005');
+  assert.deepEqual(W('kidsFind', { phone: '0522222222', first: 'יוסף', last: 'חדשים' }).kids.map(x => [x.id, x.here]), [['C005', true]], 'his parent finds him next time');
+  // approval: cards per parent; approve, reject; once; a child registered meanwhile isn't counted twice
+  const ask = (phone, first, tick, add) => W('kidsSubmit', { phone, first, last: 'ישראלי', tick, add, device: 'mobile', loc: { lat: 32.1, lng: 34.8, acc: 10 }, outsideOk: true });
+  O.setSettings_({ 'מיקום בית הכנסת — קו רוחב': 30.1357924, 'מיקום בית הכנסת — קו אורך': 35.7654321, 'רדיוס מותר (מטרים)': 50 });
+  ask('0521111111', 'ראובן', ['C001', 'C002'], []); ask('0523333333', 'יעקב', [], [{ first: 'זבולון', last: 'ישראלי', same: '' }]);
+  assert.equal(W('gabbaiInit', s).kidsPending, 3); r = W('gabbaiKidRequests', s); assert.equal(r.length, 2); assert.equal(r[0].by, 'ראובן ישראלי · 052-1111111'); assert.equal(r[0].at, '20:00'); assert(/מ׳/.test(r[0].note)); assert.deepEqual(r[0].kids.map(x => x.name), ['שמעון ישראלי', 'לוי ישראלי']);
+  const [a, b] = r[0].kids, c = r[1].kids[0], dec = (x, ok) => ({ id: x.id, kid: x.kid, ok });
+  r = W('gabbaiKidsResolve', s, [dec(a, true), dec(b, false), { id: c.id, kid: 'C001', ok: true }]); assert.deepEqual([r.approved, r.rejected, r.left.length], [1, 1, 1]);
+  assert.equal(seen(D), 'C004,C005,C001'); assert.equal(att.data[att.data.length - 1][4], 'ראובן ישראלי · 052-1111111'); assert.deepEqual(pend.data.slice(1).map(x => x[7]), ['טופל', 'לא נרשם', 'ממתין']);
+  assert.equal(W('gabbaiKidsResolve', s, [dec(a, true)]).approved, 0, 'already handled'); assert.equal(seen(D), 'C004,C005,C001');
+  W('gabbaiKidSet', s, { id: c.kid, date: D, on: true }); assert.equal(W('gabbaiKidRequests', s).length, 0, 'registered by hand: nothing left to approve');
+  // children only: the adults' tools are off, whatever their percentages
+  for (const f of ['gabbaiWeekly', 'gabbaiFinal', 'gabbaiRebbe', 'gabbaiDrawInfo', 'gabbaiDraw']) assert.throws(() => W(f, s, ''), /ילדים בלבד/, f);
+  O.menuDraw(); O.menuWeekly(); O.menuFinal(); O.menuRebbe(); assert.equal(envO.log.filter(l => l[0] === 'alert' && /ילדים בלבד/.test(l[1])).length, 4);
+  r = W('gabbaiInit', s); assert.deepEqual([r.lotteryOn, r.rebbeOn, r.who], [false, false, 'kids']); assert.deepEqual([W('gabbaiLink', s).threshold, W('gabbaiLink', s).rebbe], [0, 0]);
+  set('מי נרשם', 'מבוגרים וילדים'); assert.equal(W('gabbaiInit', s).lotteryOn, true); W('gabbaiFinal', s);
+  console.log('children: organizers OK');
+}
+
 console.log('\nALL OK');

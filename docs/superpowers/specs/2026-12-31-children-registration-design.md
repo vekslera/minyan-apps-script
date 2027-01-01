@@ -170,6 +170,7 @@ One step at a time, each with tests, README, help sheet, commit and approval:
 3. The parent's screen, sending for approval, and the WhatsApp button. **Done** (also the daily check). A parent who adds a child marked
    "גדול מדי" restores the child.
 4. Organizers: child search, new child, approvals; adult reports and lottery shown as "כבוי" in children-only copies.
+   **Done.** A child added by an organizer isn't linked to a phone.
 5. Organizers: editing a child in the gabbai tools.
 6. QR sheets.
 7. Later: children's lists, prizes and lotteries.

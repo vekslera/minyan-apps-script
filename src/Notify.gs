@@ -141,5 +141,7 @@ function dailyProblems_(ss, today) {
   }
   const waiting = countPendingNames_(ss);
   if (waiting >= ALERTS.PENDING_MANY) out.push(waiting + ' שמות ממתינים לבדיקה (כלי הגבאי ← רישומים לבדיקה).');
+  const kids = s.kids ? kidsWaiting_(ss).length : 0;
+  if (kids >= ALERTS.PENDING_MANY) out.push(kids + ' ילדים ממתינים לאישור (כלי הגבאי ← ילדים לאישור).');
   return out;
 }

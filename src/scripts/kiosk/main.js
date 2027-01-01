@@ -27,7 +27,12 @@ function startKiosk() {
   $('kidAdd').addEventListener('click', kidAddOpen);
   $('kidOk').addEventListener('click', function () { if (!S.busy) kidAdd(); });
   $('kidNo').addEventListener('click', kidAddClose);
-  $('date').addEventListener('change', function () { if (KID.shown) kidsLookup(KID.phone, true); });
+  $('orgSearch').addEventListener('input', function () { ORG.undo = ''; orgRender(); });
+  $('orgSearch').addEventListener('focus', orgFocus);
+  $('orgNew').addEventListener('click', function () { orgNew(true); });
+  $('orgNo').addEventListener('click', function () { orgNew(false); });
+  $('orgOk').addEventListener('click', function () { orgAdd(false); });
+  $('date').addEventListener('change', function () { orgDate(); if (KID.shown) kidsLookup(KID.phone, true); });
   $('deviceLabel').textContent = DEVICE_NAMES[DEVICE] || '';
   setupPersonalPhone();
   init();

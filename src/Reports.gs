@@ -6,6 +6,7 @@
 function menuWeekly() {
   const ui = SpreadsheetApp.getUi();
   const ss = SpreadsheetApp.getActive(), tz = ss.getSpreadsheetTimeZone();
+  if (!readSettings_(ss, tz).adults) { ui.alert(ADULTS_OFF); return; }                 // KidsOrganizer.gs
   const resp = ui.prompt('דוח שבועי',
     'הדוח מכסה 7 ימים שמסתיימים בתאריך הזה (למשל 23/10/2026).\nהשאירו ריק עבור היום.', ui.ButtonSet.OK_CANCEL);
   if (resp.getSelectedButton() !== ui.Button.OK) return;
@@ -19,6 +20,7 @@ function menuWeekly() {
 
 /** Writes the weekly sheet (7 days ending on endKey) and returns the WhatsApp text. Shared with the web tools. */
 function weeklyReport_(ctx, endKey, fromWeb) {
+  if (!ctx.settings.adults) throw new Error(ADULTS_OFF);
   const stats = computeStats_(ctx, addDays_(endKey, -6), endKey);
   const sheetName = 'שבוע עד ' + endKey.slice(8, 10) + '.' + endKey.slice(5, 7);
   writeReport_(ctx, sheetName, 'נוכחות שבועית — ' + fmtKey_(stats.start) + ' עד ' + fmtKey_(stats.end), stats, false, fromWeb);
@@ -46,6 +48,7 @@ function weeklyText_(ctx, stats) {
 function menuFinal() {
   SpreadsheetApp.getUi();
   const ctx = loadCtx_(SpreadsheetApp.getActive());
+  if (!ctx.settings.adults) { SpreadsheetApp.getUi().alert(ADULTS_OFF); return; }
   if (!ctx.settings.start || !ctx.settings.end) { SpreadsheetApp.getUi().alert(NO_PERIOD); return; }
   showReportText_(ctx, finalReport_(ctx).text, 'סיכום התקופה — טקסט להדבקה בוואטסאפ');
 }
@@ -58,6 +61,7 @@ const REBBE_OFF = 'הדוח לרבי כבוי: אחוז הנוכחות לדוח 
 /** Writes the final-summary sheet and returns the WhatsApp text. Shared with the web tools. */
 function finalReport_(ctx, fromWeb) {
   const s = ctx.settings;
+  if (!s.adults) throw new Error(ADULTS_OFF);
   if (!s.start || !s.end) throw new Error(NO_PERIOD);
   const stats = computeStats_(ctx, s.start, s.end);
   const soFar = s.end > todayKey_(ctx.tz) ? ' (עד היום)' : '';
@@ -93,7 +97,8 @@ function finalText_(ctx, stats, soFar) {
 /** {text, names, days, threshold, start, end, pending} for the period in הגדרות. */
 function rebbeReport_(ctx) {
   const s = ctx.settings;
-  if (!(s.rebbe > 0)) throw new Error(REBBE_OFF);
+  const off = offReason_(s, s.rebbe, REBBE_OFF);                                // KidsOrganizer.gs
+  if (off) throw new Error(off);
   if (!s.start || !s.end) throw new Error(NO_PERIOD);
   const stats = computeStats_(ctx, s.start, s.end);
   const n = stats.days.length, thr = s.rebbe;
@@ -112,7 +117,8 @@ function rebbeReport_(ctx) {
 function menuRebbe() {
   SpreadsheetApp.getUi();
   const ctx = loadCtx_(SpreadsheetApp.getActive());
-  if (!(ctx.settings.rebbe > 0)) { SpreadsheetApp.getUi().alert(REBBE_OFF); return; }
+  const off = offReason_(ctx.settings, ctx.settings.rebbe, REBBE_OFF);
+  if (off) { SpreadsheetApp.getUi().alert(off); return; }
   if (!ctx.settings.start || !ctx.settings.end) { SpreadsheetApp.getUi().alert(NO_PERIOD); return; }
   showReportText_(ctx, rebbeReport_(ctx).text, 'דוח לרבי — טקסט להדבקה בוואטסאפ', true);
 }
@@ -190,7 +196,8 @@ function menuDraw() {
   const ui = SpreadsheetApp.getUi();
   const ctx = loadCtx_(SpreadsheetApp.getActive());
   const s = ctx.settings;
-  if (!(s.threshold > 0)) { ui.alert(LOTTERY_OFF); return; }
+  const off = offReason_(s, s.threshold, LOTTERY_OFF);
+  if (off) { ui.alert(off); return; }
   if (!s.start || !s.end) { ui.alert(NO_PERIOD); return; }
   const info = drawInfo_(ctx);
   if (!info.eligible.length) { ui.alert('עדיין אין מי שהגיע ל-' + info.threshold + '% מימי הפעילות'); return; }
@@ -206,7 +213,8 @@ function menuDraw() {
 /** Who takes part in the lottery for the period in הגדרות. */
 function drawInfo_(ctx) {
   const s = ctx.settings;
-  if (!(s.threshold > 0)) throw new Error(LOTTERY_OFF);
+  const off = offReason_(s, s.threshold, LOTTERY_OFF);
+  if (off) throw new Error(off);
   if (!s.start || !s.end) throw new Error(NO_PERIOD);
   const stats = computeStats_(ctx, s.start, s.end);
   return { start: fmtKey_(stats.start), end: fmtKey_(stats.end), days: stats.days.length, threshold: stats.threshold,
@@ -216,7 +224,8 @@ function drawInfo_(ctx) {
 
 /** Draws one winner among the eligible, logs the draw in the הגרלות sheet and returns the winner. */
 function draw_(ctx) {
-  if (!(ctx.settings.threshold > 0)) throw new Error(LOTTERY_OFF);
+  const off = offReason_(ctx.settings, ctx.settings.threshold, LOTTERY_OFF);
+  if (off) throw new Error(off);
   const stats = computeStats_(ctx, ctx.settings.start, ctx.settings.end);
   const eligible = stats.rows.filter(r => r.eligible);
   if (!eligible.length) throw new Error('עדיין אין מי שהגיע ל-' + stats.threshold + '% מימי הפעילות');
