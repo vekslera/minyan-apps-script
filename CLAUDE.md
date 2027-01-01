@@ -11,6 +11,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   (values). Old labels in existing Sheets are read through `settingLabel_` (`Wording.gs`); a test scans `src/` for the word.
 - **Interface 100% Hebrew.** Code, comments, README and commit messages in English.
 - **Never use a real value as an example** — not in docs, UI text, tests or comments. A value the user mentions may become the real password (this happened once and the history had to be rewritten). Use neutral placeholders (`testcode9`, `''`).
+  This includes **the coordinates of any place where an activity is held**: only the invented point 30.1357924, 35.7654321 (`e2e.js` checks it).
 - Commits: author `Alex <vekslera@gmail.com>`; end the message with the Co-Authored-By / session trailer.
 
 ## Layout

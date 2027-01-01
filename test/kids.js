@@ -96,7 +96,7 @@ const calls = [], errors = [];
 
   // ---- outside: the usual screen, then for approval ----
   G.setSettings_({ 'מיקום בית הכנסת — קו רוחב': 30.1357924, 'מיקום בית הכנסת — קו אורך': 35.7654321, 'רדיוס מותר (מטרים)': 50 });
-  const away = await context({ geolocation: { latitude: 32.01, longitude: 35.7654321, accuracy: 10 }, permissions: ['geolocation'] }); p = await open(away);
+  const away = await context({ geolocation: { latitude: 30.15, longitude: 35.7654321, accuracy: 10 }, permissions: ['geolocation'] }); p = await open(away);
   await p.fill('#phone', '052-2222222'); await w(p); await p.click('#kidAdd'); await p.fill('#kidFirst', 'נפתלי'); await p.click('#kidOk'); await w(p);
   await p.click('#submit'); await w(p, 600); assert(/מחוץ לבית הכנסת/.test(await p.textContent('#whereTitle')));
   const n = att.getLastRow(); await p.click('#whereSend'); await w(p, 400);

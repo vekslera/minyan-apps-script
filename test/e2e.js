@@ -561,7 +561,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert.equal(JSON.stringify(st.data), before);
   assert.equal(M.readSettings_(envM.ss, 'Asia/Jerusalem').threshold, 70);
   // the gabbai's own measurement (older version: script properties) wins over Secrets.gs
-  const envP = makeEnv({ secrets: { shulLat: '31.9', shulLng: '34.8' } }); const P = envP.ctx;
+  const envP = makeEnv({ secrets: { shulLat: '30.1', shulLng: '35.7' } }); const P = envP.ctx;
   envP.props.SHUL_AREA = JSON.stringify({ lat: 30.13579, lng: 35.76543, radius: 45, acc: 6, setAt: '21/10/2026' });
   P.setup(); P.shulArea_.v = undefined;
   assert.equal(P.shulArea_().radius, 45); assert(/21\/10\/2026/.test(P.shulArea_().note));
@@ -1370,7 +1370,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   r = W('gabbaiKidNew', s, { first: 'נפתלי', last: 'חדשים', parent: 'יוסף', date: D }); assert.equal(r.kid.id, 'C005');
   assert.deepEqual(W('kidsFind', { phone: '0522222222', first: 'יוסף', last: 'חדשים' }).kids.map(x => [x.id, x.here]), [['C005', true]], 'his parent finds him next time');
   // approval: cards per parent; approve, reject; once; a child registered meanwhile isn't counted twice
-  const ask = (phone, first, tick, add) => W('kidsSubmit', { phone, first, last: 'ישראלי', tick, add, device: 'mobile', loc: { lat: 32.1, lng: 34.8, acc: 10 }, outsideOk: true });
+  const ask = (phone, first, tick, add) => W('kidsSubmit', { phone, first, last: 'ישראלי', tick, add, device: 'mobile', loc: { lat: 30.24, lng: 35.77, acc: 10 }, outsideOk: true });
   O.setSettings_({ 'מיקום בית הכנסת — קו רוחב': 30.1357924, 'מיקום בית הכנסת — קו אורך': 35.7654321, 'רדיוס מותר (מטרים)': 50 });
   ask('0521111111', 'ראובן', ['C001', 'C002'], []); ask('0523333333', 'יעקב', [], [{ first: 'זבולון', last: 'ישראלי', same: '' }]);
   assert.equal(W('gabbaiInit', s).kidsPending, 3); r = W('gabbaiKidRequests', s); assert.equal(r.length, 2); assert.equal(r[0].by, 'ראובן ישראלי · 052-1111111'); assert.equal(r[0].at, '20:00'); assert(/מ׳/.test(r[0].note)); assert.deepEqual(r[0].kids.map(x => x.name), ['שמעון ישראלי', 'לוי ישראלי']);
@@ -1425,6 +1425,19 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   sub(A1, 'ראובן', { tick: ['C001'], loc: { lat: 32.1, lng: 35, acc: 10 }, outsideOk: true }); W('gabbaiKidSave', s2, { id: 'C001', last: 'חדשים' }); assert.equal(W('gabbaiKidRequests', s2)[0].kids[0].name, 'שמעון חדשים');
   set('מי נרשם', 'מבוגרים'); assert.throws(() => W('gabbaiKidSave', s2, { id: 'C001', first: 'לוי' }), /לא נרשמים ילדים/);
   console.log('children: editing a child OK');
+}
+
+// ---------- No real place in git: every precise coordinate is the invented one, or a city centre ----------
+{
+  const fs = require('fs'), path = require('path'), root = path.join(__dirname, '..'), bad = [];
+  const allowed = ['30.1357924', '35.7654321', '30.13579', '35.76543', '30.1359',                  // invented, in the desert
+                   '31.7683', '35.2137', '32.794', '34.9896', '32.0853', '34.7818'];               // Jerusalem, Haifa, Tel Aviv
+  const walk = f => (fs.statSync(f).isDirectory() ? fs.readdirSync(f).filter(x => x !== 'shots').forEach(x => walk(path.join(f, x)))
+    : /\.(js|gs|html|md|json|example|ps1|sh)$/.test(f) && !/(minyanim|maintainer)\.json$|Secrets\.gs$|Maintainer\.gs$/.test(f) &&
+      (fs.readFileSync(f, 'utf8').match(/\b(?:29|3[0-5])\.\d{3,}/g) || []).forEach(v => { if (!allowed.includes(v)) bad.push(path.relative(root, f)); }));
+  ['src', 'test', 'docs', 'deploy', 'README.md', 'CLAUDE.md'].forEach(f => walk(path.join(root, f)));
+  assert.deepEqual(bad, [], 'a precise coordinate that may be a real place');
+  console.log('no real coordinates in the project OK');
 }
 
 console.log('\nALL OK');
