@@ -138,7 +138,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
 
 ```bash
 node test/e2e.js        # → "ALL OK" (server logic, every feature block)
-node test/ui.js         # Playwright pages; also: kids.js, organizer.js, gabbai.js, mobile.js, location.js, device.js, profile.js
+node test/ui.js         # Playwright pages; also: kids.js, organizer.js, gabbai.js, shul.js, mobile.js, location.js, device.js, profile.js
 ```
 
 The mock imitates Google's quirks (comment stripping, `<` escaping, no UI in web context, Date detector).

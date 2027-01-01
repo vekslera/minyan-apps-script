@@ -561,6 +561,7 @@ node test/location.js      # location check with emulated GPS: inside, outside +
 node test/gabbai.js        # gabbai tools page: login, every tool, logout; computer and phone width (Playwright).
                            # The QR sign's PDF is also made and checked when qrcodejs and jspdf are installed locally:
                            # npm install qrcodejs@1.0.0 jspdf@2.5.1   (or MINYAN_TEST_LIBS=<a node_modules folder>)
+node test/shul.js          # measuring the shul's location on the tools page (Playwright); about 30 seconds of real measuring
 node test/profile.js       # counts Google-service calls per action on a month of sample data
 ```
 
