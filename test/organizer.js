@@ -76,6 +76,18 @@ const errors = [];
   const n = att.getLastRow(); await q.click('.kidReq button[data-ok="1"] >> nth=0'); await w(q); assert(/אושרו: 1/.test(await q.textContent('#kidsNote'))); assert.equal(att.getLastRow(), n + 1);
   await q.click('.kidReq button[data-ok=""] >> nth=0'); await w(q); assert(/נדחו: 1/.test(await q.textContent('#kidsNote'))); assert.equal(att.getLastRow(), n + 1);
   await q.click('#barBtn'); assert(/לאשר את כולם/.test(await q.textContent('#barBtn'))); await q.click('#barBtn'); await w(q); assert(/אין ילדים שממתינים/.test(await q.textContent('#kidsList'))); assert.equal(att.getLastRow(), n + 2, 'a child sent by two parents counts once');
+  // editing a child: found by the parent's name; nothing is saved before "שמירה"; leaving warns once
+  await q.click('#back'); await w(q); await q.click('[data-go=kid]'); await w(q); await q.fill('#kidSearch', 'ראובן'); assert.equal(await q.locator('.kidPick').count(), 2); await q.click('.kidPick:has-text("שמעון")'); await w(q);
+  assert.equal(await q.inputValue('#kidFirst'), 'שמעון'); assert(/נכח פעם אחת/.test(await q.textContent('#kidStats'))); assert(await q.isHidden('#bar')); assert(/אין טלפון מקושר/.test(await q.textContent('#kidPhones')));
+  await q.fill('#kidFirst', 'שמעון דוד'); assert(await q.isVisible('#bar')); await q.fill('#kidPhone', '12'); await q.click('#kidPhoneAdd'); assert(/אינו תקין/.test(await q.textContent('#kidNote')));
+  await q.fill('#kidPhone', '052-4444444'); await q.click('#kidPhoneAdd'); await q.fill('#kidPhone', '0525555555'); await q.click('#kidPhoneAdd'); assert.equal(await q.locator('#kidPhones .kidPhone').count(), 2);
+  await q.click('#kidPhones button >> nth=1'); assert.equal(await q.locator('#kidPhones .kidPhone').count(), 1, 'a new number taken off again'); await q.screenshot({ path: 'test/shots/o6-edit.png', fullPage: true }); await fits(q, 'editing');
+  await q.click('#back'); assert(await q.isVisible('#v-kid')); assert(/לא נשמרו/.test(await q.textContent('#kidNote'))); assert.equal(kids.data[1][2], 'שמעון');
+  await q.fill('#kidPhone', '0526666666'); await q.click('#barBtn'); await w(q); assert(/נשמר/.test(await q.textContent('#kidNote'))); assert.deepEqual([kids.data[1][2], kids.data[1][4]], ['שמעון דוד', '0524444444; 0526666666'], 'a number left in the field is saved too'); assert(await q.isHidden('#bar'));
+  // a phone off and on again is no change; "גדול מדי"
+  await q.click('#kidPhones button >> nth=0'); assert.equal(await q.locator('.kidPhone.gone').count(), 1); assert(await q.isVisible('#bar')); await q.click('#kidPhones button >> nth=0'); assert(await q.isHidden('#bar'));
+  await q.click('#kidPhones button >> nth=0'); await q.check('#kidBig'); await q.click('#barBtn'); await w(q); assert.deepEqual([kids.data[1][4], kids.data[1][6]], ['0526666666', 'גדול מדי']);
+  await q.fill('#kidSearch', 'שמעון'); assert(/לא מוצג/.test(await q.textContent('#kidFound'))); await q.click('#back'); await w(q); assert(await q.isVisible('#v-home'));
   await browser.close();
   assert.deepEqual(errors, []);
   console.log('organizers on the pages OK');

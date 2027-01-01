@@ -26,6 +26,16 @@ main{max-width:980px;margin:0 auto}
 .tile .off{font-size:12px;font-weight:700;color:var(--err);background:var(--err-bg);border-radius:999px;padding:1px 8px}
 .tile .count{font-size:14px}
 .kidReq{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:center;gap:8px;border-top:1px solid var(--line);margin-top:8px;padding-top:8px}
+#kidCard{max-width:520px}
+#kidFound{display:flex;flex-wrap:wrap;gap:6px}
+#kidFound p{margin:0}
+.kidPick{text-align:right}
+.kidPick small{display:block;font-weight:400;font-size:13px;color:var(--muted)}
+.field .kidPhone{display:flex;justify-content:space-between;align-items:center;gap:8px;border-bottom:1px solid var(--line);padding:6px 0}
+.field .kidPhone span{display:inline;font-weight:400;margin:0;min-width:0;overflow-wrap:anywhere}
+.kidPhone.gone span{text-decoration:line-through;color:var(--muted)}
+.kidPhoneNew{display:flex;gap:8px;margin-top:8px}
+.field .kidPhoneNew input{flex:1;min-width:0;text-align:right}
 .foot{color:var(--muted);font-size:14px;margin:16px 2px}
 .credit{color:var(--muted);font-size:15px;font-weight:600;line-height:1.6;margin-top:22px;text-align:center}
 .credit b{color:var(--ink);font-size:17px;font-weight:800}
@@ -111,6 +121,7 @@ window.onerror = function (msg, src, line) {
   <div id="homeNote"></div>
   <div class="tiles">
     <button class="tile" type="button" data-go="kids" id="kidsTile" hidden>ילדים לאישור <span class="count" id="kidsCnt" hidden></span><small>הורים ששלחו רישום מחוץ לבית הכנסת</small></button>
+    <button class="tile" type="button" data-go="kid" id="kidTile" hidden>עריכת ילד<small>שמות, הורה, טלפונים, "גדול מדי"</small></button>
     <button class="tile" type="button" data-go="review">רישומים לבדיקה <span class="count" id="cnt" hidden></span><small>שמות מוואטסאפ ורישומים שממתינים לאישור</small></button>
     <button class="tile" type="button" data-go="import">ייבוא מוואטסאפ<small>הדבקת רשימות הנוכחים</small></button>
     <button class="tile" type="button" data-go="weekly">דוח שבועי<small>טבלה בגיליון + טקסט לוואטסאפ</small></button>
@@ -152,6 +163,27 @@ window.onerror = function (msg, src, line) {
 <section class="view" id="v-kids" hidden>
   <div id="kidsNote"></div>
   <div id="kidsList"></div>
+</section>
+
+<section class="view" id="v-kid" hidden>
+  <div id="kidNote"></div>
+  <div class="card">
+    <label class="field"><span>חיפוש ילד</span><input id="kidSearch" type="text" autocomplete="off" placeholder="שם הילד, משפחה או הורה"></label>
+    <div id="kidFound"></div>
+  </div>
+  <div class="card" id="kidCard" hidden>
+    <b id="kidName" style="font-size:19px"></b>
+    <div class="g-meta" id="kidStats" style="font-size:15px;margin-bottom:12px"></div>
+    <label class="field"><span>שם הילד</span><input id="kidFirst" type="text" maxlength="40" autocomplete="off"></label>
+    <label class="field"><span>שם משפחה</span><input id="kidLast" type="text" maxlength="40" autocomplete="off"></label>
+    <label class="field"><span>שם ההורה</span><input id="kidParent" type="text" maxlength="40" autocomplete="off"></label>
+    <div class="field"><span>טלפונים של ההורים</span>
+      <div id="kidPhones"></div>
+      <div class="kidPhoneNew"><input id="kidPhone" type="tel" dir="ltr" maxlength="20" autocomplete="off" aria-label="טלפון נוסף" placeholder="05…"><button class="btn" id="kidPhoneAdd" type="button">הוספה</button></div>
+    </div>
+    <div class="field" id="kidNotMineBox" hidden><span>סימנו "לא שלי"</span><div id="kidNotMine"></div></div>
+    <label class="opt"><input type="checkbox" id="kidBig"> <b id="kidBigText"></b></label>
+  </div>
 </section>
 
 <section class="view" id="v-weekly" hidden>
@@ -317,6 +349,7 @@ var API = { prefix: 'gabbai', auth: function () { return [KEY, S.session]; } };
 <script data-include="scripts/gabbai/duplicates.js"></script>
 <script data-include="scripts/gabbai/person.js"></script>
 <script data-include="scripts/gabbai/kidsPending.js"></script>
+<script data-include="scripts/gabbai/kidsEdit.js"></script>
 <script data-include="scripts/gabbai/link.js"></script>
 <script data-include="scripts/gabbai/poster.js"></script>
 <script data-include="scripts/gabbai/pin.js"></script>

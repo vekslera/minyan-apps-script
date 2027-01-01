@@ -171,7 +171,7 @@ One step at a time, each with tests, README, help sheet, commit and approval:
    "גדול מדי" restores the child.
 4. Organizers: child search, new child, approvals; adult reports and lottery shown as "כבוי" in children-only copies.
    **Done.** A child added by an organizer isn't linked to a phone.
-5. Organizers: editing a child in the gabbai tools.
+5. Organizers: editing a child in the gabbai tools. **Done.** A renamed child is renamed in past attendance too.
 6. QR sheets.
 7. Later: children's lists, prizes and lotteries.
 

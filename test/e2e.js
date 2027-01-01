@@ -1387,4 +1387,44 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('children: organizers OK');
 }
 
+// ---------- Children: editing a child in the gabbai tools ----------
+{
+  const envE = makeEnv(), E = envE.ctx, tz = 'Asia/Jerusalem'; E.setup();
+  envE.now.offsetMs = Date.parse('2026-12-12T18:00:00Z') - Date.now();
+  const k = envE.props.KIOSK_KEY, tab = n => envE.ss.getSheetByName(n), st = tab('הגדרות');
+  const set = (l, v) => envE.userEdit('הגדרות', 'B' + (st.data.findIndex(x => x[0] === l) + 1), v);
+  const W = (fn, ...a) => { E.__webContext = true; try { return noDates(E[fn](k, ...a)); } finally { E.__webContext = false; } };
+  set('תחילת התקופה', E.keyToDate_('2026-11-01', tz)); set('סוף התקופה', E.keyToDate_('2027-03-01', tz)); set('ימי הפעילות', 'ש'); set('מי נרשם', 'ילדים'); E.setup();
+  const kids = tab('ילדים'), att = tab('נוכחות ילדים'), A1 = '0521111111', A2 = '0522222222', A3 = '0523333333';
+  [['ישראלי', 'שימון', 'ראובן'], ['ישראלי', 'לוי', 'ראובן'], ['לדוגמה', 'אשר', '']].forEach((r, i) => r.forEach((v, j) => kids.set(i + 2, j + 2, v)));
+  const s = W('kioskLogin', E.gabbaiPin_()).token, row = id => kids.data.find(x => x[0] === id), save = d => W('gabbaiKidSave', s, d);
+  const find = (phone, first, last) => W('kidsFind', { phone, first, last }).kids.map(x => x.id).join();
+  const sub = (phone, first, d) => W('kidsSubmit', Object.assign({ phone, first, last: 'ישראלי', device: 'mobile' }, d));
+  assert.equal(find(A1, 'ראובן', 'ישראלי'), 'C001,C002'); sub(A1, 'ראובן', { tick: ['C001', 'C002'] }); sub(A2, 'ראובן', { add: [{ first: 'לוי', last: 'ישראלי', same: 'C002' }] });
+  assert.throws(() => W('gabbaiKidCard', 'x', 'C001'), /כניסה מחדש/); assert.throws(() => W('gabbaiKidSave', 'x', { id: 'C001', first: 'א' }), /כניסה מחדש/); assert.throws(() => W('gabbaiKidCard', s, 'C999'), /לא נמצא/);
+  let r = W('gabbaiKidCard', s, 'C001'); assert.deepEqual(r, { id: 'C001', first: 'שימון', last: 'ישראלי', parent: 'ראובן', status: '', phones: [{ phone: A1, text: '052-1111111', name: 'ראובן ישראלי' }], notMine: [], count: 1, lastDay: '2026-12-12' });
+  // the name, also beside the past attendance; the rest of the row and the other children stay
+  kids.set(2, 9, 'הערה'); const other = JSON.stringify(row('C002'));
+  r = save({ id: 'C001', first: ' =שמעון ' }); assert.deepEqual([r.first, r.last, r.same], ['שמעון', 'ישראלי', 0]); assert.equal(row('C001')[4], A1); assert.equal(row('C001')[8], 'הערה'); assert.equal(JSON.stringify(row('C002')), other);
+  assert.deepEqual(att.data.slice(1).map(x => x[2]), ['שמעון ישראלי', 'לוי ישראלי']); assert.equal(W('gabbaiKids', s, '').kids[0].first, 'שמעון', 'the search list is fresh');
+  assert.throws(() => save({ id: 'C001', first: '?' }), /שם פרטי/); assert.throws(() => save({ id: 'C001', last: '' }), /משפחה/); assert.equal(save({ id: 'C001', parent: '' }).parent, ''); save({ id: 'C001', parent: 'ראובן' });
+  // phones: a parent linked one while the screen was open; adding, removing, refusing a wrong one
+  assert.throws(() => save({ id: 'C001', addPhones: ['12'] }), /הטלפון/); r = save({ id: 'C002', addPhones: ['052-3333333', A3], dropPhones: [A1] }); assert.equal(row('C002')[4], A2 + '; ' + A3); assert.equal(find(A1), 'C001'); assert.equal(find(A3, 'יעקב', 'אחר'), 'C002');
+  assert.throws(() => save({ id: 'C002', addPhones: [1, 2, 3, 4, 5].map(i => '054000000' + i) }), /עד 6/); assert.equal(row('C002')[4], A2 + '; ' + A3, 'nothing was written');
+  // "לא שלי" taken back; adding the phone takes it back too
+  sub(A2, 'ראובן', { notMine: ['C002'] }); assert.equal(row('C002')[5], A2); r = save({ id: 'C002', allowPhones: [A2] }); assert.equal(row('C002')[5], ''); assert.equal(r.notMine.length, 0);
+  sub(A3, 'יעקב', { notMine: ['C002'] }); save({ id: 'C002', addPhones: [A3] }); assert.deepEqual(row('C002').slice(4, 6), [A3, '']);
+  // too big, and back; another status is kept unless it is changed
+  assert.equal(save({ id: 'C001', big: true }).status, 'גדול מדי'); assert.equal(find(A1), ''); save({ id: 'C001', big: false }); assert.equal(find(A1), 'C001');
+  kids.set(4, 7, 'עבר דירה'); assert.equal(save({ id: 'C003', parent: 'יוסף' }).status, 'עבר דירה');
+  // exactly like another child: saved, and said
+  assert.equal(save({ id: 'C002', first: 'שמעון' }).same, 1);
+  // a child waiting for approval is renamed there too
+  E.setSettings_({ 'מיקום בית הכנסת — קו רוחב': 32, 'מיקום בית הכנסת — קו אורך': 35, 'רדיוס מותר (מטרים)': 50 }); envE.now.offsetMs += 7 * 864e5;
+  const s2 = W('kioskLogin', E.gabbaiPin_()).token;
+  sub(A1, 'ראובן', { tick: ['C001'], loc: { lat: 32.1, lng: 35, acc: 10 }, outsideOk: true }); W('gabbaiKidSave', s2, { id: 'C001', last: 'חדשים' }); assert.equal(W('gabbaiKidRequests', s2)[0].kids[0].name, 'שמעון חדשים');
+  set('מי נרשם', 'מבוגרים'); assert.throws(() => W('gabbaiKidSave', s2, { id: 'C001', first: 'לוי' }), /לא נרשמים ילדים/);
+  console.log('children: editing a child OK');
+}
+
 console.log('\nALL OK');

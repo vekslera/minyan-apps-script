@@ -7,10 +7,10 @@ var S = { view: '', session: '', info: null, seen: 0,
           imp: null, groups: [], people: [], byId: {}, dec: {}, errors: {}, busy: false,   // import/review
           dups: [], drawArmed: false };
 var IDLE_MS = 30 * 60 * 1000;
-var TITLES = { login: 'כלי גבאי', home: 'כלי גבאי', review: 'רישומים לבדיקה', kids: 'ילדים לאישור', import: 'ייבוא מוואטסאפ',
+var TITLES = { login: 'כלי גבאי', home: 'כלי גבאי', review: 'רישומים לבדיקה', kids: 'ילדים לאישור', kid: 'עריכת ילד', import: 'ייבוא מוואטסאפ',
                weekly: 'דוח שבועי', final: 'סיכום התקופה', rebbe: 'דוח לרבי', draw: 'הגרלה', dups: 'כפילויות', person: 'נוכחות לפי אדם',
                link: 'קישור לדף הרישום', shul: 'מיקום בית הכנסת', settings: 'הגדרות', pin: 'שינוי קוד גבאי' };
-var NOTES = { login: 'loginNote', home: 'homeNote', review: 'revNote', kids: 'kidsNote', import: 'importNote', weekly: 'weeklyNote',
+var NOTES = { login: 'loginNote', home: 'homeNote', review: 'revNote', kids: 'kidsNote', kid: 'kidNote', import: 'importNote', weekly: 'weeklyNote',
               final: 'finalNote', rebbe: 'rebbeNote', draw: 'drawNote', dups: 'dupsNote', person: 'personNote', link: 'linkNote', shul: 'shulNote', settings: 'settingsNote', pin: 'pinNote' };
 
 function store(name, val) { try { if (val == null) sessionStorage.removeItem(name); else sessionStorage.setItem(name, val); } catch (e) {} }
@@ -45,6 +45,7 @@ function go(v) {
   else if (v === 'review') loadReview();
   else if (v === 'import') renderImportBar();
   else if (v === 'kids') loadKidRequests();
+  else if (v === 'kid') openKidEdit();
   else if (v === 'weekly') openWeekly();
   else if (v === 'final') openFinal();
   else if (v === 'rebbe') openRebbe();
@@ -72,7 +73,7 @@ function setInfo(info) {
   $('period').textContent = info.period ? '· תקופה: ' + info.period.start + ' – ' + info.period.end + ' · ' +
     (info.who === 'kids' ? 'ילדים' : info.lotteryOn ? 'הגרלה מ-' + info.period.threshold + '%' : 'הגרלה: כבויה') : '';
   var kidsOnly = info.who === 'kids', why = 'כאן נרשמים ילדים בלבד';
-  show('kidsTile', info.who !== 'adults');
+  show('kidsTile', info.who !== 'adults'); show('kidTile', info.who !== 'adults');
   $('kidsCnt').textContent = info.kidsPending; show('kidsCnt', info.kidsPending > 0);
   ['review', 'import', 'weekly', 'final', 'person', 'dups'].forEach(function (v) { offTile(v, kidsOnly, why); });
   offTile('draw', !info.lotteryOn, kidsOnly ? why : 'ההגרלה כבויה (אחוז 0 בהגדרות)');
@@ -118,7 +119,8 @@ function startGabbai() {
   timingStart(DEBUG_MS);
   $('loginBtn').onclick = login;
   $('pin').addEventListener('keydown', function (e) { if (e.key === 'Enter') login(); });
-  $('back').onclick = function () { if (!personUnsaved()) go('home'); };
+  $('back').onclick = function () { if (!personUnsaved() && !kidUnsaved()) go('home'); };
+  startKidEdit();
   $('personSearch').addEventListener('input', renderPeople);
   $('logout').onclick = logout;
   Array.prototype.forEach.call(document.querySelectorAll('[data-go]'), function (t) { t.onclick = function () { go(t.getAttribute('data-go')); }; });

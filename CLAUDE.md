@@ -33,6 +33,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   phone numbers; `registrationGate_` in `Kiosk.gs` = when and from where, shared with the adults; the lock is taken after the gate, to stay short).
   `KidsOrganizer.gs` + `scripts/kiosk/organizer.js` + `scripts/gabbai/kidsPending.js` (organizers: search, tap = registered, two-tap take back, new child,
   approvals; `offReason_`/`ADULTS_OFF` switch the adults' tools off where only children register; phones are never sent to the search list).
+  `KidsEdit.gs` + `scripts/gabbai/kidsEdit.js` (one child's names, parent, phones, status; the page sends only the changes, applied to the row as it is now).
 - `*Page.html` / `*Dialog.html` — pages. `scripts/**/*.js` — browser code. `styles/tools.html` — shared CSS.
 - One implementation per feature, thin wrappers per surface (Sheet menu / dialogs vs. web tools).
 - `test/` — Node tests against a simulated Sheet (`test/mock.js`); never uploaded.
