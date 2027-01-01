@@ -29,6 +29,8 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   `HebrewColumn.gs` (the Hebrew date, last column of נוכחות; sheets are read by position, so new columns go at the end).
   `Children.gs` (the setting `מי נרשם` → `s.who/adults/kids`, `s.waGroup`; the tabs ילדים, נוכחות ילדים, ילדים לבדיקה, which
   exist only where children register; never put a child in the adults' tabs).
+  `KidsRegister.gs` + `scripts/kiosk/kids.js` + `styles/kids.html` (a parent registers children: `kidsFind`, `kidsSimilar`, `kidsSubmit`; children belong to
+  phone numbers; `registrationGate_` in `Kiosk.gs` = when and from where, shared with the adults; the lock is taken after the gate, to stay short).
 - `*Page.html` / `*Dialog.html` — pages. `scripts/**/*.js` — browser code. `styles/tools.html` — shared CSS.
 - One implementation per feature, thin wrappers per surface (Sheet menu / dialogs vs. web tools).
 - `test/` — Node tests against a simulated Sheet (`test/mock.js`); never uploaded.
@@ -134,7 +136,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
 
 ```bash
 node test/e2e.js        # → "ALL OK" (server logic, every feature block)
-node test/ui.js         # Playwright pages; also: gabbai.js, mobile.js, location.js, device.js, profile.js
+node test/ui.js         # Playwright pages; also: kids.js, gabbai.js, mobile.js, location.js, device.js, profile.js
 ```
 
 The mock imitates Google's quirks (comment stripping, `<` escaping, no UI in web context, Date detector).

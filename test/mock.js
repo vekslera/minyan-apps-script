@@ -124,7 +124,7 @@ function makeEnv(opts) {
     },
     PropertiesService: { getDocumentProperties: () => ({ getProperty: k => props[k] || null, setProperty: (k, v) => { props[k] = String(v); }, deleteProperty: k => { delete props[k]; },
                                               getProperties: () => Object.assign({}, props), deleteAllProperties: () => { Object.keys(props).forEach(k => delete props[k]); } }) },
-    LockService: { getScriptLock: () => ({ waitLock() {}, releaseLock() {} }) },
+    LockService: { getScriptLock: () => ({ waitLock() {}, tryLock: () => !ctx.__lockBusy, releaseLock() {} }) },
     HtmlService: { createHtmlOutput: htmlOut },
     // Google reported a wrong /exec address in a copy of the Sheet; the code must never use it (see kioskLink_).
     ScriptApp: { getService: () => ({ getUrl: () => web.url || 'https://script.google.com/macros/s/AKfycbWRONG_reported_address/exec' }),

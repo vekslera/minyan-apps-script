@@ -9,17 +9,19 @@ function onPhone() {
   S.phoneId = '';
   S.fromSaved = false;
   show('notMe', false);
+  kidsStale();
   var p = normPhone($('phone').value);
   if (validPhone_(p)) phoneLookup(p);
   else { S.seq++; show('phoneHit', false); show('names', true); localSuggest(); }
 }
 function onName() {
+  kidsStale();
   S.selectedId = '';
   clearTimeout(S.lookupTimer);
   S.lookupTimer = setTimeout(localSuggest, 120);
 }
 function localSuggest() {
-  if (S.phoneId) return;
+  if (S.phoneId || kidsWho() === 'kids') return;
   var first = $('first').value, last = $('last').value;
   if (norm_(last).length < 2 && norm_(first).length < 2) { renderChips([]); return; }
   renderChips(suggest_(S.roster, clean_(first), clean_(last)).slice(0, 6).map(function (c) {
@@ -28,6 +30,7 @@ function localSuggest() {
   }));
 }
 function phoneLookup(phone) {
+  if (kidsOn()) return kidsLookup(phone);                       // kids.js: the same, with the children
   var my = ++S.seq;
   call('kioskLookup', [KEY, { phone: phone }], function (res) {
     if (my !== S.seq) return;

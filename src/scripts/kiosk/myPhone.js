@@ -16,6 +16,7 @@ function forgetPhone() { try { localStorage.removeItem(MY_PHONE_KEY); } catch (e
 function setupPersonalPhone() {
   var on = onPersonalPhone();
   $('phoneNote').textContent = on ? '(יישמר בטלפון לפעם הבאה)' : '(מספיק בפעמים הבאות)';
+  kidsPhoneNote();
   $('phone').setAttribute('autocomplete', on ? 'tel' : 'off');
   $('phone').setAttribute('name', on ? 'tel' : 'phone');
 }

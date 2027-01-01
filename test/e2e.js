@@ -1252,4 +1252,93 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('children: settings, tabs, pasted list OK');
 }
 
+// ---------- Children: a parent registers them on the page ----------
+{
+  const envP = makeEnv(), P = envP.ctx, tz = 'Asia/Jerusalem'; P.setup();
+  const at = t => { envP.now.offsetMs = Date.parse(t) - Date.now(); };
+  const k = envP.props.KIOSK_KEY, tab = n => envP.ss.getSheetByName(n), st = tab('הגדרות');
+  const set = (l, v) => envP.userEdit('הגדרות', 'B' + (st.data.findIndex(x => x[0] === l) + 1), v);
+  const W = (fn, ...a) => { P.__webContext = true; try { return noDates(P[fn](k, ...a)); } finally { P.__webContext = false; } };
+  const NIGHT = '2026-12-05T18:00:00Z', NEXT = '2026-12-12T18:00:00Z';                                     // two Motzaei Shabbat, 20:00
+  at(NIGHT); set('תחילת התקופה', P.keyToDate_('2026-11-01', tz)); set('סוף התקופה', P.keyToDate_('2027-03-01', tz)); set('ימי הפעילות', 'ש');
+  assert.throws(() => W('kidsFind', { phone: '0521111111' }), /לא נרשמים ילדים/); assert.equal(W('kidsSubmit', { phone: '0521111111', tick: ['C001'] }).ok, false);
+  set('מי נרשם', 'ילדים'); set('קישור לקבוצת הוואטסאפ', 'https://chat.whatsapp.com/TestGroup123'); P.setup();
+  const kids = tab('ילדים'), att = tab('נוכחות ילדים'), pend = tab('ילדים לבדיקה'), people = tab('אנשים');
+  const rows = [['ישראלי', 'שמעון', 'ראובן'], ['ישראלי', 'לוי', 'ראובן'], ['ישראלי', 'גד', 'יעקב'], ['לדוגמה', 'אשר', 'יוסף'], ['לדוגמה', 'דן', '']];
+  rows.forEach((r, i) => r.forEach((v, j) => kids.set(i + 2, j + 2, v)));                                    // pasted, and the menu was not run
+  const A1 = '0521111111', A2 = '0522222222', A3 = '0523333333', me = { first: 'ראובן', last: 'ישראלי' };
+  const q = (phone, o) => W('kidsFind', Object.assign({ phone }, o)), ids = r => r.kids.map(x => x.id).join();
+  const sub = (phone, o) => W('kidsSubmit', Object.assign({ phone, device: 'mobile' }, o));
+  const row = id => kids.data.find(x => x[0] === id), seen = d => att.data.slice(1).filter(r => P.toKey_(r[0], tz) === d).map(r => r[1]).join();
+
+  // the page: nobody's name travels with it when only children register
+  assert.equal(W('kioskInit', '').who, 'kids'); assert.equal(W('kioskInit', '').roster.length, 0);
+  assert.equal(W('kioskSubmit', { phone: A1, last: 'ישראלי', device: 'mobile' }).ok, false, 'no adult registration');
+  // a new phone needs a name; then the children by surname + parent's name, and nobody else's
+  assert.equal(q(A1).needName, true); assert.throws(() => q('123'), /אינו תקין/);
+  let r = q(A1, me); assert.equal(ids(r), 'C001,C002'); assert.equal(r.known, false); assert.equal(ids(q(A1, { first: 'יעקב', last: 'ישראלי' })), 'C003');
+  assert.equal(ids(q(A1, { first: 'ראובן', last: 'לדוגמה' })), ''); assert(!/052/.test(JSON.stringify(r)), 'no phone is sent');
+  // nothing ticked; a child of someone else; no name
+  assert(/לסמן מי הגיע/.test(sub(A1, me).message)); r = sub(A1, Object.assign({ tick: ['C003'] }, me)); assert.equal(r.ok, false); assert.equal(ids(r.find), 'C001,C002');
+  assert.equal(sub(A1, { tick: ['C001'] }).ok, false); assert.equal(att.getLastRow(), 1); assert.equal(people.getLastRow(), 1);
+  // the first cousin takes שמעון; the phone is known from now on, without attendance among the adults
+  r = sub(A1, Object.assign({ tick: ['C001'] }, me));
+  assert.equal(r.status, 'recorded'); assert.deepEqual(r.kids.map(x => [x.name, x.already]), [['שמעון', false]]); assert.equal(r.waGroup, 'https://chat.whatsapp.com/TestGroup123'); assert.equal(r.me, null);
+  assert.equal(seen('2026-12-05'), 'C001'); assert.equal(att.data[1][4], 'ראובן ישראלי · 052-1111111'); assert.equal(att.data[1][6], P.hebDateStr_('2026-12-05')); assert.equal(row('C001')[4], A1); assert.equal(row('C002')[4], '');
+  assert.deepEqual(people.data[1].slice(1, 4), ['ראובן', 'ישראלי', A1]); assert.equal(tab('נוכחות').getLastRow(), 1);
+  r = q(A1); assert.equal(r.known, true); assert.deepEqual(r.kids.map(x => [x.id, x.here]), [['C001', true], ['C002', false]]);
+  // the second cousin is not offered שמעון; "לא שלי" is his alone; the first cousin still sees לוי
+  assert.equal(ids(q(A2, me)), 'C002'); r = sub(A2, Object.assign({ notMine: ['C002'] }, me)); assert.equal(r.status, 'saved'); assert.equal(ids(q(A2, me)), ''); assert.equal(ids(q(A1)), 'C001,C002');
+  assert.equal(people.getLastRow(), 3, 'same name, another phone: another person');
+  // twice: counted once, nothing else changes
+  r = sub(A1, { tick: ['C001', 'C002'] }); assert.deepEqual(r.kids.map(x => x.already), [true, false]); assert.equal(seen('2026-12-05'), 'C001,C002');
+  // the second parent: "is it the same child?" links both phones; once an evening
+  r = W('kidsSimilar', { phone: A3, first: 'שימי', last: 'ישראלי' }); assert.deepEqual([r[0].id, r[0].parent], ['C001', 'ראובן']);
+  assert.equal(W('kidsSimilar', { phone: A3, first: 'זבולון', last: 'ישראלי' }).length, 0);
+  const mom = { first: 'לאה', last: 'ישראלי' };
+  assert.equal(sub(A3, Object.assign({ add: [{ first: 'גד', last: 'ישראלי', same: 'C001' }] }, mom)).ok, false, 'a confirmed child must resemble what was typed');
+  r = sub(A3, Object.assign({ add: [{ first: 'שמעון', last: 'ישראלי', same: 'C001' }] }, mom)); assert.equal(r.kids[0].already, true); assert.equal(row('C001')[4], A1 + '; ' + A3); assert.equal(ids(q(A3)), 'C001');
+  // a new child; the same request again (a lost answer) doesn't make another
+  const extra = { add: [{ first: '=נפתלי', last: 'ישראלי', same: '' }] };
+  r = sub(A1, extra); assert.equal(r.kids[0].name, 'נפתלי'); sub(A1, extra);
+  assert.deepEqual(kids.data.slice(1).filter(x => x[2] === 'נפתלי').map(x => x.slice(0, 5)), [['C006', 'ישראלי', 'נפתלי', 'ראובן', A1]]); assert.equal(seen('2026-12-05'), 'C001,C002,C006');
+  assert.equal(sub(A1, { add: [{ first: '?', last: 'ישראלי' }] }).ok, false);
+  // a child without a parent's name is found only by "same child?", and gets the name
+  r = sub(A2, { add: [{ first: 'דן', last: 'לדוגמה', same: 'C005' }] }); assert.equal(r.ok, true); assert.equal(row('C005')[3], 'ראובן');
+  // too big: offered to nobody; attendance stays; a parent who brings the child anyway restores it
+  sub(A1, { tooBig: ['C002'] }); assert.equal(row('C002')[6], 'גדול מדי'); assert.equal(ids(q(A1)), 'C001,C006'); assert(/C002/.test(seen('2026-12-05')));
+  sub(A1, { add: [{ first: 'לוי', last: 'ישראלי', same: 'C002' }] }); assert.equal(row('C002')[6], ''); assert.equal(ids(q(A1)), 'C001,C002,C006');
+  // next week: nobody is registered yet
+  at(NEXT); assert(q(A1).kids.every(x => !x.here));
+  // from outside: told so; sent for approval, each child waits once; new children are in the list at once
+  const LAT = 30.1357924, LNG = 35.7654321, away = { lat: LAT + 0.01, lng: LNG, acc: 10 };
+  P.setSettings_({ 'מיקום בית הכנסת — קו רוחב': LAT, 'מיקום בית הכנסת — קו אורך': LNG, 'רדיוס מותר (מטרים)': 50 });
+  const n = att.getLastRow(); r = sub(A1, { tick: ['C001'], loc: away }); assert.equal(r.where, 'outside');
+  const out = { tick: ['C001'], add: [{ first: 'בנימין', last: 'ישראלי', same: '' }], loc: away, outsideOk: true };
+  r = sub(A1, out); assert.equal(r.status, 'pending'); sub(A1, out);
+  assert.equal(att.getLastRow(), n); assert.deepEqual(pend.data.slice(1).map(x => [x[0], x[3], x[4], x[7]]), [['W0001', 'C001', 'שמעון ישראלי', 'ממתין'], ['W0002', 'C007', 'בנימין ישראלי', 'ממתין']]);
+  assert(/מ׳/.test(pend.data[1][6])); assert(![kids, att, pend, people].some(s => /30\.1|35\.76/.test(JSON.stringify(s.data))), 'no coordinates');
+  assert.equal(sub(A1, { notMine: ['C006'] }).status, 'saved', 'marks need no location'); assert.equal(ids(q(A1)), 'C001,C002,C007');
+  assert.equal(sub(A1, { tick: ['C001'], loc: { lat: LAT, lng: LNG, acc: 10 } }).status, 'recorded');
+  // closed and refused as for adults; a busy moment says so in Hebrew
+  P.__lockBusy = true; assert(/לנסות שוב/.test(sub(A1, { tick: ['C002'], loc: { lat: LAT, lng: LNG, acc: 10 } }).message)); P.__lockBusy = false;
+  at('2026-12-13T10:00:00Z'); assert(/אין פעילות/.test(sub(A1, { tick: ['C001'] }).message));
+  assert.equal(W('kidsSubmit', { phone: A1, tick: ['C002'], session: W('kioskLogin', P.gabbaiPin_()).token, date: '2026-12-12' }).date, '2026-12-12', 'gabbai mode: a past date');
+  assert(/C002/.test(seen('2026-12-12')));
+  // the daily check counts children's attendance
+  set('ימי הפעילות', 'א-ש'); at('2026-12-15T20:00:00Z'); assert(!P.dailyProblems_(envP.ss, '2026-12-15').some(x => /אין אף רישום/.test(x)));
+  at('2026-12-17T20:00:00Z'); assert(P.dailyProblems_(envP.ss, '2026-12-17').some(x => /אין אף רישום/.test(x)));
+
+  // adults and children: "אני" by the adults' rules; the children are registered either way
+  set('ימי הפעילות', 'ש'); set('מי נרשם', 'מבוגרים וילדים'); P.setSettings_({ 'מיקום בית הכנסת — קו רוחב': '', 'מיקום בית הכנסת — קו אורך': '' }); at('2026-12-19T18:00:00Z');
+  r = sub(A1, { me: true, tick: ['C001'] }); assert.equal(r.me.status, 'recorded'); assert(r.me.stats.count === 1); assert.equal(tab('נוכחות').getLastRow(), 2);
+  r = sub(A1, { me: true }); assert.equal(r.me.status, 'already'); assert.equal(seen('2026-12-19'), 'C001');
+  r = sub('0524444444', Object.assign({ me: true, add: [{ first: 'יהודה', last: 'ישראלי', same: '' }] }, me));
+  assert.equal(r.me.status, 'pending', 'a name like another adult\'s'); assert.equal(r.kids[0].already, false); assert.equal(seen('2026-12-19'), 'C001,C008');
+  r = W('kioskSubmit', { first: 'יששכר', last: 'לדוגמה', device: 'mobile' }); assert.equal(r.status, 'created', 'an adult without a phone'); assert.equal(r.waGroup, '');
+  assert.equal(W('kioskSubmit', { phone: A1, device: 'mobile' }).waGroup, 'https://chat.whatsapp.com/TestGroup123');
+  assert(!P.computeStats_(P.loadCtx_(envP.ss), '2026-11-01', '2026-12-19').rows.some(x => /שמעון|יהודה/.test(P.displayName_(x.person))), 'no child in the adults\' figures');
+  console.log('children: registration by a parent OK');
+}
+
 console.log('\nALL OK');

@@ -135,7 +135,7 @@ function dailyProblems_(ss, today) {
       if (isMinyanDay_(s, k)) days.push(k);
     }
     if (days.length === ALERTS.QUIET_DAYS) {
-      const seen = new Set(ctx.attRows.map(r => r[0] ? toKey_(r[0], ctx.tz) : '').filter(Boolean));
+      const seen = new Set(ctx.attRows.map(r => r[0] ? toKey_(r[0], ctx.tz) : '').filter(Boolean).concat(kidsDates_(ss, ctx.tz, s)));
       if (days.every(k => !seen.has(k))) out.push('אין אף רישום ב-' + ALERTS.QUIET_DAYS + ' ימי הפעילות האחרונים. כדאי לבדוק שהדף והקישור עובדים.');
     }
   }

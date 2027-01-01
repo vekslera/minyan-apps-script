@@ -167,8 +167,9 @@ One step at a time, each with tests, README, help sheet, commit and approval:
 
 1. Settings, tabs, and bringing in the list. **Done.**
 2. "פעילות" instead of "מניין" in the whole interface. **Done.**
-3. The parent's screen, sending for approval, and the WhatsApp button.
-4. Organizers: child search, new child, approvals.
+3. The parent's screen, sending for approval, and the WhatsApp button. **Done** (also the daily check). A parent who adds a child marked
+   "גדול מדי" restores the child.
+4. Organizers: child search, new child, approvals; adult reports and lottery shown as "כבוי" in children-only copies.
 5. Organizers: editing a child in the gabbai tools.
 6. QR sheets.
 7. Later: children's lists, prizes and lotteries.

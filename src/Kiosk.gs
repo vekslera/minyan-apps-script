@@ -37,9 +37,10 @@ function kioskInit_(key, session) {
   const s = readSettings_(ss, tz);
   const today = todayKey_(tz);
   // The names (never the phone numbers) go to the page, which then suggests names without calling the server.
-  const roster = peopleForReading_(ss).map(p => ({ id: p.id, first: p.first, last: p.last, aliases: p.aliases,
+  // Where only children register, the page doesn't use them, so they stay here.
+  const roster = (s.adults ? peopleForReading_(ss) : []).map(p => ({ id: p.id, first: p.first, last: p.last, aliases: p.aliases,
                                                     hint: p.phone ? p.phone.slice(-3) : '' }));
-  return { name: s.name, today: today, dow: dow_(today), minyanDay: s.days.indexOf(dow_(today)) >= 0, days: s.days, open: selfOpen_(s, tz), closedNow: closedPage_(s, tz),
+  return { name: s.name, who: s.who, today: today, dow: dow_(today), minyanDay: s.days.indexOf(dow_(today)) >= 0, days: s.days, open: selfOpen_(s, tz), closedNow: closedPage_(s, tz),
            ended: periodEnded_(s, today), opens: periodNotStarted_(s, today), from: s.from, to: s.to, noMinyan: s.excluded.has(today) || lostToYomTov_(today), roster: roster, locationCheck: !!shulArea_(),
            session: session ? sessionValid_(key, session) : false };
 }
@@ -70,47 +71,13 @@ function kioskSubmit_(key, d) {
     const ss = SpreadsheetApp.getActive();
     const ctx = loadCtx_(ss);
     const s = ctx.settings;
-    const today = todayKey_(ctx.tz);
     const fail = msg => ({ ok: false, message: msg });
+    if (!s.adults) return fail('כאן נרשמים ילדים בלבד. נא לרענן את הדף');       // KidsRegister.gs registers them
+    const gate = registrationGate_(key, d, s, ctx.tz);
+    if (gate.stop) return gate.stop;
+    const date = gate.date, gabbai = gate.gabbai, locNote = gate.locNote;
 
-    const shabbat = shabbatClosed_(ctx.tz);                   // Shabbat.gs: closed for everyone, gabbai mode too
-    if (shabbat) return fail(shabbat);
-    const gabbai = !!d.session;
-    if (gabbai) checkSession_(key, d.session);                // throws SESSION_EXPIRED
-    let date = today;
-    if (gabbai && d.date) {
-      date = toKey_(d.date, ctx.tz);
-      if (!date) return fail('התאריך אינו תקין');
-      if (date > today) return fail('אי אפשר לרשום לתאריך עתידי');
-    }
-    const ended = periodEnded_(s, date);                      // also in gabbai mode: such a day would never be counted
-    if (ended) return fail('תקופת הרישום הסתיימה ב-' + ended + (gabbai ? '. תקופה חדשה: כלי גבאי ← הגדרות' : ''));
-    const opens = periodNotStarted_(s, date);
-    if (opens) return fail(gabbai ? 'התאריך לפני תחילת התקופה (' + opens + '). שינוי התקופה: כלי גבאי ← הגדרות' : 'הרישום ייפתח ב-' + opens);
-    if (s.days.indexOf(dow_(date)) < 0) return fail((date === today ? 'היום' : 'ביום זה') + ' אין פעילות. הפעילות מתקיימת בימים ' + daysLabel_(s.days));
-    if (lostToYomTov_(date)) return fail('אין רישום ביום טוב');
-    if (ctx.excluded.has(date)) return fail('תאריך זה מסומן כיום ללא פעילות');
-    if (!gabbai && !selfOpen_(s, ctx.tz)) return fail('הרישום פתוח בין השעות ' + fmtHour_(s.from) + ' ל-' + fmtHour_(s.to));
-
-    // Self-registration only from a phone or a tablet; a computer is for gabbai mode.
-    const device = String(d.device || '');
-    if (!gabbai && (device === 'desktop' || !device)) return fail('רישום עצמי אפשרי רק מטלפון נייד או מטאבלט. במחשב — במצב גבאי.');
-
-    // Location: outside the shul (or no position) → tell the person; they may retry or send it for approval.
-    let locNote = '';
-    if (locationRequired_(device, gabbai)) {
-      const chk = checkLocation_(d.loc);
-      logLocationCheck_({ device: device, inside: chk.inside, distance: chk.distance, accuracy: chk.accuracy, reason: chk.reason });
-      if (!chk.inside) {
-        if (!d.outsideOk) {
-          return { ok: false, where: chk.reason ? 'none' : 'outside', message: chk.reason ? LOCATION_REASONS[chk.reason] : '',
-                   distance: chk.reason ? null : roundDistance_(chk.distance) };
-        }
-        locNote = locationNote_(chk);
-      }
-    }
-
-    const e = { date: date, source: gabbai ? SRC.GABBAI : sourceLabel_(d.device), loggedAt: new Date(),
+    const e = { date: date, source: gate.source, loggedAt: new Date(),
                 first: clean_(d.first), last: clean_(d.last), phone: normPhone_(d.phone), full: '',
                 personId: String(d.personId || '').trim() };
     if (e.phone && !validPhone_(e.phone)) return fail('מספר הטלפון אינו תקין');
@@ -132,10 +99,59 @@ function kioskSubmit_(key, d) {
     return { ok: true, status: res.status, date: date,
              person: res.person ? Object.assign(pub_(res.person), { aliases: res.person.aliases }) : null,
              name: res.person ? displayName_(res.person) : [e.first, e.last].filter(Boolean).join(' '),
+             waGroup: e.phone && !gabbai ? s.waGroup : '',
              stats: res.person ? personStats_(ctx, res.person.id) : null };
   } finally {
     lock.releaseLock();
   }
+}
+
+/**
+ * May this registration happen now, and from here? Shared by adults and children (KidsRegister.gs).
+ * Returns {gabbai, date, source, locNote}, or {stop: the answer for the page}. locNote is set when the person is outside
+ * and chose to send it for approval. noLocation = nothing to check (no attendance is being recorded).
+ */
+function registrationGate_(key, d, s, tz, noLocation) {
+  const today = todayKey_(tz);
+  const fail = msg => ({ stop: { ok: false, message: msg } });
+
+  const shabbat = shabbatClosed_(tz);                   // Shabbat.gs: closed for everyone, gabbai mode too
+  if (shabbat) return fail(shabbat);
+  const gabbai = !!d.session;
+  if (gabbai) checkSession_(key, d.session);                // throws SESSION_EXPIRED
+  let date = today;
+  if (gabbai && d.date) {
+    date = toKey_(d.date, tz);
+    if (!date) return fail('התאריך אינו תקין');
+    if (date > today) return fail('אי אפשר לרשום לתאריך עתידי');
+  }
+  const ended = periodEnded_(s, date);                      // also in gabbai mode: such a day would never be counted
+  if (ended) return fail('תקופת הרישום הסתיימה ב-' + ended + (gabbai ? '. תקופה חדשה: כלי גבאי ← הגדרות' : ''));
+  const opens = periodNotStarted_(s, date);
+  if (opens) return fail(gabbai ? 'התאריך לפני תחילת התקופה (' + opens + '). שינוי התקופה: כלי גבאי ← הגדרות' : 'הרישום ייפתח ב-' + opens);
+  if (s.days.indexOf(dow_(date)) < 0) return fail((date === today ? 'היום' : 'ביום זה') + ' אין פעילות. הפעילות מתקיימת בימים ' + daysLabel_(s.days));
+  if (lostToYomTov_(date)) return fail('אין רישום ביום טוב');
+  if (s.excluded.has(date)) return fail('תאריך זה מסומן כיום ללא פעילות');
+  if (!gabbai && !selfOpen_(s, tz)) return fail('הרישום פתוח בין השעות ' + fmtHour_(s.from) + ' ל-' + fmtHour_(s.to));
+
+  // Self-registration only from a phone or a tablet; a computer is for gabbai mode.
+  const device = String(d.device || '');
+  if (!gabbai && (device === 'desktop' || !device)) return fail('רישום עצמי אפשרי רק מטלפון נייד או מטאבלט. במחשב — במצב גבאי.');
+
+  // Location: outside the shul (or no position) → tell the person; they may retry or send it for approval.
+  let locNote = '';
+  if (!noLocation && locationRequired_(device, gabbai)) {
+    const chk = checkLocation_(d.loc);
+    logLocationCheck_({ device: device, inside: chk.inside, distance: chk.distance, accuracy: chk.accuracy, reason: chk.reason });
+    if (!chk.inside) {
+      if (!d.outsideOk) {
+        return { stop: { ok: false, where: chk.reason ? 'none' : 'outside', message: chk.reason ? LOCATION_REASONS[chk.reason] : '',
+                 distance: chk.reason ? null : roundDistance_(chk.distance) } };
+      }
+      locNote = locationNote_(chk);
+    }
+  }
+  return { gabbai: gabbai, date: date, source: gabbai ? SRC.GABBAI : sourceLabel_(d.device), locNote: locNote };
 }
 
 /** Decide who an entry belongs to; record it, create a person, or queue it for review. */

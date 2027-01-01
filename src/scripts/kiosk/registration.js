@@ -24,6 +24,7 @@ function applyInit(info, saved) {
     tmark('form ready');
     if (saved && info.session && !S.session) { S.session = saved; gabbaiActive(); gabbaiUi(true); reset(); }   // back in gabbai mode
     else if (saved && !info.session) store('minyanSession', null);
+    kidsSetup();                                                // kids.js
     refreshClosed();
     startEarlyLocation();
 }
@@ -49,7 +50,7 @@ function refreshClosed() {
 }
 // ---------- Submit ----------
 function showMsg(t) { $('msg').className = 'msg err'; $('msg').textContent = t; show('msg', !!t); }
-function setBusy(on, label) { S.busy = on; $('submit').disabled = on; $('submit').textContent = on ? (label || 'רושם…') : 'רישום נוכחות'; }
+function setBusy(on, label) { S.busy = on; $('submit').disabled = on; $('submit').textContent = on ? (label || 'רושם…') : submitLabel(); }
 function submit(ev) {
   ev.preventDefault();
   if (S.busy) return;
@@ -58,6 +59,7 @@ function submit(ev) {
   var pid = S.selectedId || S.phoneId;
   if ($('phone').value.trim() && !validPhone_(phone)) return showMsg('מספר הטלפון אינו תקין');
   S.lastPhone = phone;
+  if (kidsOn() && kidsSubmitForm(phone, last, first)) return;     // kids.js
   if (!pid && !last) { $('last').focus(); return showMsg('נא למלא שם משפחה'); }
   S.form = { phone: phone, first: first, last: last, personId: pid };
   tmark('tap: register');
@@ -79,10 +81,10 @@ function resubmit(outsideOk, fresh) {
 function send(outsideOk) {
   setBusy(true);
   if (S.session) gabbaiActive();
-  var f = S.form;
-  call('kioskSubmit', [KEY, { phone: f.phone, first: f.first, last: f.last, personId: f.personId, device: S.session ? '' : DEVICE,
-                              session: S.session, date: S.session ? $('date').value : '', loc: S.session ? null : S.loc,
-                              outsideOk: !!outsideOk }], done);
+  var f = S.form, d = f.kids || { phone: f.phone, first: f.first, last: f.last, personId: f.personId };
+  d.device = S.session ? '' : DEVICE; d.session = S.session; d.date = S.session ? $('date').value : '';
+  d.loc = S.session ? null : S.loc; d.outsideOk = !!outsideOk;
+  call(f.kids ? 'kidsSubmit' : 'kioskSubmit', [KEY, d], f.kids ? kidsDone : done);
 }
 function done(res) {
   setBusy(false);
@@ -104,23 +106,34 @@ function done(res) {
   }
   $('doneTitle').textContent = title;
   $('doneText').textContent = text;
-  var st = res.stats;
+  doneStats(res.stats);
+  finishDone(res, !res.waGroup || g || DEVICE === 'kiosk');
+}
+function doneStats(st) {
   if (st) {
     $('doneStats').innerHTML = 'נוכחות בתקופה: <b>' + st.count + '</b> מתוך ' + st.days + ' ימים (' + st.pct + '%)' +
       (st.eligible ? '<br><span class="elig">✓ עומד בתנאי ההגרלה</span>' : '');
   }
   show('doneStats', !!st);
+}
+/** Shows the confirmation. autoReset: back to an empty form after a few seconds; otherwise it stays until closed. */
+function finishDone(res, autoReset) {
+  var join = res.waGroup && !S.session && DEVICE !== 'kiosk';
+  if (join) $('waJoin').href = res.waGroup;
+  show('waJoin', !!join);
   show('form', false);
   show('done', true);
   tmark('confirmation shown');
   stopEarlyLocation(); EARLY.pos = null;
   clearTimeout(S.resetTimer);
-  S.resetTimer = setTimeout(reset, g ? 2000 : 6000);
+  if (autoReset) S.resetTimer = setTimeout(reset, S.session ? 2000 : 6000);
 }
 function reset() {
   clearTimeout(S.resetTimer);
   ['phone', 'last', 'first'].forEach(function (id) { $(id).value = ''; });
   S.selectedId = ''; S.phoneId = ''; S.seq++;
+  ['kidFirst', 'kidLast'].forEach(function (id) { $(id).value = ''; });
+  kidsStale();
   show('phoneHit', false); show('names', true); renderChips([]); showMsg('');
   show('done', false);
   show('where', false);

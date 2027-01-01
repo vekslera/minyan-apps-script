@@ -1,0 +1,23 @@
+<style>
+/* Registration page: the parent's children */
+.kids{margin:4px 0 14px}
+.kids-title{font-weight:800;font-size:21px;margin-bottom:8px}
+.kid{display:flex;flex-wrap:wrap;align-items:center;gap:0 6px;border:1.5px solid var(--line);border-radius:14px;background:#fff;margin-bottom:8px;padding:2px 4px}
+.kid.on{border-color:var(--ok);background:var(--ok-bg)}
+.kid.off{background:var(--bg)}
+.kid-tick{flex:1 1 150px;min-width:0;display:flex;align-items:center;gap:12px;font:inherit;font-size:21px;font-weight:700;color:var(--ink);background:none;border:0;padding:11px 10px;min-height:52px;text-align:right;cursor:pointer;overflow-wrap:anywhere}
+.kid-tick:disabled{cursor:default}
+.kid-box{flex:none;width:30px;height:30px;border:2px solid var(--muted);border-radius:8px;background:#fff;display:grid;place-items:center;font-size:20px;line-height:1;color:#fff}
+.kid.on .kid-box{background:var(--ok);border-color:var(--ok)}
+.kid.off .kid-box{visibility:hidden}
+.kid.off .kid-name{text-decoration:line-through;color:var(--muted);font-weight:400}
+.kid-links{display:flex;gap:2px}
+.kid-links .link{padding:12px 7px;font-size:15px}
+.kid-state{color:var(--muted);font-size:15px;padding:0 8px}
+.kid-new{display:block;width:100%;font:inherit;font-size:19px;font-weight:700;color:var(--accent);background:none;border:1.5px dashed var(--accent);border-radius:14px;padding:12px;cursor:pointer}
+.kid-form{border:1.5px solid var(--accent);border-radius:14px;padding:14px;background:var(--accent-soft)}
+.kid-form .secondary{margin-top:4px}
+.kid-same{display:block;width:100%;text-align:right;margin:8px 0 0;background:#fff}
+.kid-same small{color:var(--muted)}
+.wa-join{display:block;margin:18px 0 0;padding:14px;border-radius:14px;background:#1b7f4b;color:#fff;font-size:20px;font-weight:800;text-decoration:none}
+</style>

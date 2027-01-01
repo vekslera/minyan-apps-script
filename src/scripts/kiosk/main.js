@@ -24,6 +24,10 @@ function startKiosk() {
   $('whereSend').addEventListener('click', sendForApproval);
   $('whereCancel').addEventListener('click', cancelWhere);
   $('locTest').addEventListener('click', testLocation);
+  $('kidAdd').addEventListener('click', kidAddOpen);
+  $('kidOk').addEventListener('click', function () { if (!S.busy) kidAdd(); });
+  $('kidNo').addEventListener('click', kidAddClose);
+  $('date').addEventListener('change', function () { if (KID.shown) kidsLookup(KID.phone, true); });
   $('deviceLabel').textContent = DEVICE_NAMES[DEVICE] || '';
   setupPersonalPhone();
   init();
@@ -35,6 +39,7 @@ function startKiosk() {
       var changed = !S.info || info.today !== S.info.today;
       S.info = info;
       S.roster = info.roster || S.roster;
+      if (changed && kidsOn() && !S.busy) reset();               // a page left open since the last evening
       if (changed) { $('hebDate').textContent = hebDate(info.today); $('gregDate').textContent = gregDate(info.today); if (S.session) gabbaiUi(true); }
       refreshClosed();
     }, function () {});

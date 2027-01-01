@@ -9,6 +9,7 @@
 const KIDS_HDR      = ['מזהה', 'שם משפחה', 'שם הילד', 'שם ההורה', 'טלפוני הורים', 'לא שלי', 'סטטוס', 'נוסף בתאריך', 'הערות'];
 const KIDS_ATT_HDR  = ['תאריך', 'מזהה', 'שם', 'מקור', 'נרשם על ידי', 'זמן רישום', 'תאריך עברי'];
 const KIDS_PEND_HDR = ['מזהה', 'זמן רישום', 'תאריך', 'מזהה ילד', 'שם', 'נרשם על ידי', 'הערה', 'סטטוס'];
+const KP = { ID: 0, LOGGED: 1, DATE: 2, KID: 3, NAME: 4, BY: 5, NOTE: 6, STATUS: 7 };
 const KQ = { ID: 0, LAST: 1, FIRST: 2, PARENT: 3, PHONES: 4, NOT_MINE: 5, STATUS: 6, ADDED: 7, NOTES: 8 };
 
 // ---- The two settings ----
@@ -127,6 +128,7 @@ function arrangeKids_(ss, removeDuplicates) {
     Array.from(drop).sort((a, b) => b - a).forEach(i => sh.deleteRow(i + 2));       // from the bottom up
     res.removed = drop.size;
   }
+  cacheClear_();
   return res;
 }
 

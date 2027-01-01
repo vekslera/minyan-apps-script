@@ -55,3 +55,12 @@ prof('menuFinal', () => G.menuFinal());
 prof('menuDraw', () => G.menuDraw());
 prof('menuFindDuplicates', () => G.menuFindDuplicates());
 prof('menuKioskLink', () => G.menuKioskLink());
+// children: about 380 in the list, 20 evenings of attendance
+G.setSettings_({ 'מי נרשם': 'מבוגרים וילדים' }); G.ensureKidsSheets_(ss, { kids: true });
+const ks = ss.getSheetByName('ילדים'), ka = ss.getSheetByName('נוכחות ילדים');
+ks.getRange(2, 1, 380, 9).setValues(Array.from({ length: 380 }, (_, i) => [G.kidId_(i + 1), LAST[i % 30], FIRST[(i * 3) % 10], FIRST[i % 7], '', '', '', new Date(), '']));
+ka.getRange(2, 1, 3000, 7).setValues(Array.from({ length: 3000 }, (_, i) => [G.keyToDate_(G.addDays_(today, -7 * (1 + i % 20)), 'Asia/Jerusalem'), G.kidId_(1 + i % 380), '', '', '', new Date(), '']));
+G.cacheClear_();
+prof('kioskKidsFind (no cache)', () => G.kidsFind(key, { phone: '0588888888', first: FIRST[0], last: LAST[0] }));
+const found = prof('kioskKidsFind (cached)', () => G.kidsFind(key, { phone: '0588888888', first: FIRST[0], last: LAST[0] }));
+prof('kioskKidsSubmit', () => { const r = G.kidsSubmit(key, { phone: '0588888888', first: FIRST[0], last: LAST[0], tick: found.kids.slice(0, 2).map(k => k.id), device: 'tablet' }); console.log('  ', r.ok, r.message || r.kids.length + ' children'); });

@@ -107,7 +107,7 @@ function parseHour_(v, def, tz) {
 
 // ---- Script cache: makes registration-page lookups cheap. Never the source of truth for writes. ----
 
-const CACHE_KEYS = { PEOPLE: 'people.v1', SETTINGS: 'settings.v2' };
+const CACHE_KEYS = { PEOPLE: 'people.v1', SETTINGS: 'settings.v2', KIDS: 'kids.v1' };
 const CACHE_SECONDS = 600;
 function cache_() { try { return CacheService.getScriptCache(); } catch (e) { return null; } }
 function cacheGetJson_(k) {
@@ -125,7 +125,7 @@ function cachePutJson_(k, v) {
 }
 function cacheClear_() {
   const c = cache_();
-  if (c) { try { c.removeAll([CACHE_KEYS.PEOPLE, CACHE_KEYS.SETTINGS]); } catch (e) {} }
+  if (c) { try { c.removeAll([CACHE_KEYS.PEOPLE, CACHE_KEYS.SETTINGS, CACHE_KEYS.KIDS]); } catch (e) {} }
   if (typeof shulArea_ === 'function') shulArea_.v = undefined;           // derived from the settings
 }
 
@@ -249,7 +249,12 @@ function dow_(k) { return new Date(Date.UTC(+k.slice(0, 4), +k.slice(5, 7) - 1, 
 function addDays_(k, n) { return ymd_(+k.slice(0, 4), +k.slice(5, 7), +k.slice(8, 10) + n); }
 
 function toKey_(v, tz) {
-  if (v instanceof Date && !isNaN(v)) return Utilities.formatDate(v, tz, 'yyyy-MM-dd');
+  if (v instanceof Date && !isNaN(v)) {                        // the attendance sheets repeat few dates on many rows: convert each once
+    const memo = toKey_.memo || (toKey_.memo = new Map()), at = v.getTime() + '|' + tz;
+    let k = memo.get(at);
+    if (k === undefined) { k = Utilities.formatDate(v, tz, 'yyyy-MM-dd'); if (memo.size > 5000) memo.clear(); memo.set(at, k); }
+    return k;
+  }
   const s = String(v == null ? '' : v).trim();
   if (!s) return '';
   let m = s.match(/^(\d{4})-(\d{1,2})-(\d{1,2})/);

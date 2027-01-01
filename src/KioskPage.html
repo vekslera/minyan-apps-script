@@ -89,6 +89,7 @@ footer{text-align:center;margin-top:20px}
 .credit a{color:var(--accent);text-decoration:none;font-weight:700}
 [hidden]{display:none!important}
 </style>
+<link data-include="styles/kids.html">
 </head>
 <body>
 <script>
@@ -127,12 +128,27 @@ window.onerror = function (msg, src, line) {
 
       <div id="names">
         <label class="field"><span>שם משפחה <b class="req">*</b></span><input id="last" type="text"></label>
-        <label class="field"><span>שם פרטי</span><input id="first" type="text"></label>
+        <label class="field"><span>שם פרטי <b class="req" id="firstReq"></b></span><input id="first" type="text"></label>
       </div>
 
       <div class="sugg" id="sugg" hidden>
         <div class="sugg-title">האם זה אחד מאלה?</div>
         <div class="chips" id="chips"></div>
+      </div>
+
+      <div class="kids" id="kids" hidden>
+        <div class="kids-title" id="kidsTitle"></div>
+        <div id="kidsList"></div>
+        <button class="kid-new" id="kidAdd" type="button">+ הוספת ילד</button>
+        <div class="kid-form" id="kidForm" hidden>
+          <div id="kidFields">
+            <label class="field"><span>שם הילד</span><input id="kidFirst" type="text" maxlength="40"></label>
+            <label class="field"><span>שם משפחה</span><input id="kidLast" type="text" maxlength="40"></label>
+            <button class="secondary" id="kidOk" type="button">הוספה</button>
+            <button class="link" id="kidNo" type="button">ביטול</button>
+          </div>
+          <div id="kidAsk" hidden></div>
+        </div>
       </div>
 
       <div class="msg err" id="msg" hidden></div>
@@ -155,6 +171,7 @@ window.onerror = function (msg, src, line) {
       <h2 id="doneTitle"></h2>
       <p id="doneText"></p>
       <div class="stats" id="doneStats" hidden></div>
+      <a class="wa-join" id="waJoin" href="#" target="_blank" rel="noopener" hidden>הצטרפות לקבוצת הוואטסאפ</a>
       <button class="secondary" id="again" type="button">רישום נוסף</button>
     </div>
   </div>
@@ -191,6 +208,7 @@ var TOOLS_URL = '__TOOLS__';
 <script data-include="scripts/kiosk/hebrewDate.js"></script>
 <script data-include="scripts/kiosk/lookup.js"></script>
 <script data-include="scripts/kiosk/registration.js"></script>
+<script data-include="scripts/kiosk/kids.js"></script>
 <script data-include="scripts/kiosk/gabbaiMode.js"></script>
 <script data-include="scripts/kiosk/myPhone.js"></script>
 <script data-include="scripts/kiosk/location.js"></script>
