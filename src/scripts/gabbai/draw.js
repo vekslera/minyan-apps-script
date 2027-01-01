@@ -8,12 +8,12 @@ function loadDraw() {
 }
 function renderDraw(info) {
   var n = info.eligible.length;
-  var h = '<p class="lead">התקופה: ' + esc(info.start) + ' – ' + esc(info.end) + ' · ' + info.days + ' ימי מניין · ' +
+  var h = '<p class="lead">התקופה: ' + esc(info.start) + ' – ' + esc(info.end) + ' · ' + info.days + ' ימי פעילות · ' +
           'בהגרלה מי שהגיעו ל-' + info.threshold + '% ומעלה.</p>';
   if (info.pending) h += '<div class="warn">' + info.pending + ' רישומים ממתינים בבדיקה ועדיין לא נספרו — כדאי לטפל בהם לפני ההגרלה.</div>';
   if (info.last) h += '<div class="warn">ההגרלה האחרונה: ' + esc(info.last.when) + ' — ' + esc(info.last.name) + '. הגרלה נוספת תירשם בנפרד.</div>';
   if (!n) {
-    $('drawBox').innerHTML = h + '<div class="empty">עדיין אין מי שהגיע ל-' + info.threshold + '% מימי המניין</div>';
+    $('drawBox').innerHTML = h + '<div class="empty">עדיין אין מי שהגיע ל-' + info.threshold + '% מימי הפעילות</div>';
     return;
   }
   h += '<b>' + n + ' משתתפים:</b><ol class="list">' +

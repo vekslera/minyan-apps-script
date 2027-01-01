@@ -211,7 +211,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   const html = env.ui.lastDialog;
   const text = html.match(/<textarea id="t">([\s\S]*?)<\/textarea>/)[1];
   console.log('FINAL TEXT:\n' + text);
-  assert(text.includes('סיכום התקופה') && text.includes('ימי מניין'));
+  assert(text.includes('סיכום התקופה') && text.includes('ימי פעילות'));
   assert(/✓ = משתתף בהגרלה \(\d+\)|עדיין אין/.test(text));
   assert(/^1\. .+ — \d+\/\d+( ✓)?$/m.test(text), 'every person with days/minyan-days, like the weekly text');
   const listed = text.split('\n').filter(l => /^\d+\. /.test(l)).length;
@@ -534,7 +534,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   const st = envM.ss.insertSheet('הגדרות');
   const today = M.todayKey_('Asia/Jerusalem');
   [['הגדרה', 'ערך', 'הסבר', '', 'ימים ללא מניין (תאריך אחד בכל תא)'],
-   ['שם המניין', 'מניין סטיינבך', 'מוצג בראש דף הרישום', '', M.keyToDate_(M.addDays_(today, 3), 'Asia/Jerusalem')],
+   ['שם המניין', 'מניין לדוגמה', 'מוצג בראש דף הרישום', '', M.keyToDate_(M.addDays_(today, 3), 'Asia/Jerusalem')],
    ['תחילת התקופה', M.keyToDate_(today, 'Asia/Jerusalem'), ''], ['סוף התקופה', M.keyToDate_(M.addDays_(today, 20), 'Asia/Jerusalem'), ''],
    ['אחוז נוכחות מינימלי להגרלה', 75, ''], ['רישום עצמי פתוח משעה', 8, ''], ['רישום עצמי פתוח עד שעה', 11, ''],
    ['קוד גבאי', '4567', 'old'], ['כתובת דף הרישום (Web app)', 'https://script.google.com/macros/s/OLD/exec', ''],
@@ -546,7 +546,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   M.shulArea_.v = undefined;
   const s1 = M.readSettings_(envM.ss, 'Asia/Jerusalem');
   assert.equal(M.gabbaiPin_(), 'oldcode77', 'the code moves (Secrets.gs wins over the old row) and stays the same');
-  assert.equal(s1.name, 'מניין סטיינבך'); assert.equal(s1.from, 8); assert.equal(s1.to, 11); assert.equal(s1.threshold, 80);
+  assert.equal(s1.name, 'מניין לדוגמה'); assert.equal(s1.from, 8); assert.equal(s1.to, 11); assert.equal(s1.threshold, 80);
   assert.equal(s1.start, today); assert.equal(s1.excluded.size, 1, 'no-minyan dates kept');
   const a = M.shulArea_(); assert.equal(a.lat, 30.1357924); assert.equal(a.radius, 150);
   const labels = st.data.map(r => r[0]).filter(Boolean);
@@ -569,6 +569,55 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('settings migration OK');
 }
 
+// ---------- "פעילות" instead of "מניין": a Sheet with the old labels works before setup and is relabelled by it ----------
+{
+  const envR = makeEnv(); const R = envR.ctx; R.setup();
+  const st = envR.ss.getSheetByName('הגדרות'), tz = 'Asia/Jerusalem';
+  const at = l => st.data.findIndex(x => x[0] === l) + 1;
+  const OLD = { 'שם הפעילות': 'שם המניין', 'ימי הפעילות': 'ימי המניין', 'חשבון Google של הפעילות': 'חשבון Google של המניין' };
+  const order = () => st.data.map(x => x[0]).filter(Boolean);
+  const labels = order();
+  // back to how the previous version left it: labels, notes, heading, the protection's name
+  Object.keys(OLD).forEach(l => st.set(at(l), 1, OLD[l]));
+  st.set(at('שם המניין'), 2, 'מניין שחרית'); st.set(at('ימי המניין'), 2, 'א-ה');
+  st.set(at('אחוז נוכחות מינימלי להגרלה'), 3, '75 = משתתפים בהגרלה מי שהגיע ל-75% מימי המניין ומעלה. 0 = ללא הגרלה (כבוי)');
+  st.set(at('ימי המניין'), 3, 'הימים בשבוע שבהם יש מניין, באותיות: א ב ג ד ה ו (ראשון עד שישי), או א-ה. מניין גם במוצאי שבת: מוסיפים ש. רק בימים אלה יש רישום והם נספרים');
+  st.set(at('שם הגבאי'), 3, 'הערה שלי על המניין');
+  st.set(1, 5, 'ימים ללא מניין (תאריך אחד בכל תא)');
+  const off = R.addDays_(R.todayKey_(tz), 3); st.set(2, 5, R.keyToDate_(off, tz));
+  st.getProtections('RANGE').forEach(p => p.setDescription('חשבון Google של המניין — נרשם אוטומטית'));
+  R.cacheClear_();
+  const check = when => {
+    const s = R.readSettings_(envR.ss, tz);
+    assert.equal(s.name, 'מניין שחרית', when); assert.deepEqual(Array.from(s.days), [0, 1, 2, 3, 4], when); assert(s.excluded.has(off), when);
+  };
+  check('old labels, before setup');
+  // saving before setup writes into the old rows, without adding new ones
+  const rows = order().length; R.setSettings_({ 'שם הפעילות': 'מניין לדוגמה' });
+  assert.equal(order().length, rows); assert.equal(st.data[at('שם המניין') - 1][1], 'מניין לדוגמה');
+  R.setSettings_({ 'שם הפעילות': 'מניין שחרית' });
+  envR.userEdit('הגדרות', 'B' + at('חשבון Google של המניין'), 'x@example.com');
+  assert.equal(st.data[at('חשבון Google של המניין') - 1][1], 'minyan-owner@example.com', 'the account row is guarded under its old label too');
+  R.setup();
+  check('after setup');
+  assert.deepEqual(order(), labels, 'the new labels, in their places, and no row twice');
+  assert(/מימי הפעילות/.test(st.data[at('אחוז נוכחות מינימלי להגרלה') - 1][2]));
+  assert(!/מניין/.test(st.data[at('ימי הפעילות') - 1][2])); assert.equal(st.data[at('שם הגבאי') - 1][2], 'הערה שלי על המניין', "the user's own note stays");
+  assert.equal(st.data[0][4], 'ימים ללא פעילות (תאריך אחד בכל תא)');
+  const locks = st.getProtections('RANGE'); assert.equal(locks.length, 1); assert.equal(locks[0].getDescription(), 'חשבון Google של הפעילות — נרשם אוטומטית');
+  const was = JSON.stringify(st.data); R.setup(); assert.equal(JSON.stringify(st.data), was, 'again: no change');
+  // the word is gone from the interface: only the old labels (Wording.gs), and the WhatsApp words, may keep it
+  const fs = require('fs'), path = require('path'), left = [];
+  (function walk(d) { fs.readdirSync(d, { withFileTypes: true }).forEach(x => {
+    const f = path.join(d, x.name);
+    if (x.isDirectory()) return walk(f);
+    if (/^(Secrets|Maintainer|Wording)\.gs/.test(x.name)) return;
+    fs.readFileSync(f, 'utf8').split(/\r?\n/).forEach((l, i) => { if (/מניין/.test(l) && !/STOPWORDS/.test(l)) left.push(x.name + ':' + (i + 1) + ' ' + l.trim()); });
+  }); })(path.join(__dirname, '..', 'src'));
+  assert.deepEqual(left, []);
+  console.log('activity wording OK');
+}
+
 // ---------- Gabbai settings screen: name, hours, period, threshold, no-minyan days ----------
 {
   const envG = makeEnv(); const Q = envG.ctx; Q.setup();
@@ -577,18 +626,18 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   const s = W('kioskLogin', k, Q.gabbaiPin_()).token;
   assert.throws(() => W('gabbaiSettings', k, 'x'), /כניסה מחדש/);
   let g = W('gabbaiSettings', k, s);
-  assert.equal(g.from, 5); assert.equal(g.to, 11); assert.equal(g.threshold, 75); assert.equal(g.name, 'מניין שחרית');
+  assert.equal(g.from, 5); assert.equal(g.to, 11); assert.equal(g.threshold, 75); assert.equal(g.name, 'פעילות חדשה');
   assert.equal(g.rebbe, 25, 'report to the Rebbe: 25% by default');
-  const base = { name: 'מניין סטיינבך', from: 8, to: 11, start: g.start, end: g.end, threshold: 70, rebbe: 30 };
+  const base = { name: 'מניין לדוגמה', from: 8, to: 11, start: g.start, end: g.end, threshold: 70, rebbe: 30 };
   assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { rebbe: 101 })), /לדוח לרבי/);
   assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { from: 11, to: 8 })), /שעות הרישום/);
   assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { start: g.end, end: g.start })), /אחרי סופה/);
   assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { threshold: -1 })), /בין 0 \(כבוי\) ל-100/);
   assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { name: ' ' })), /חסר שם/);
   g = W('gabbaiSaveSettings', k, s, base);
-  assert.equal(g.from, 8); assert.equal(g.threshold, 70); assert.equal(g.name, 'מניין סטיינבך');
+  assert.equal(g.from, 8); assert.equal(g.threshold, 70); assert.equal(g.name, 'מניין לדוגמה');
   assert.equal(g.rebbe, 30); assert.equal(Q.readSettings_(envG.ss, 'Asia/Jerusalem').rebbe, 30);
-  assert.equal(W('kioskInit', k).name, 'מניין סטיינבך');
+  assert.equal(W('kioskInit', k).name, 'מניין לדוגמה');
   const d1 = Q.addDays_(g.today, 2), d2 = Q.addDays_(g.today, -3);
   g = W('gabbaiSetNoMinyan', k, s, [d1, d2]);
   assert.deepEqual(g.excluded, [d2, d1].sort());
@@ -652,7 +701,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   console.log('gabbai settings OK');
 }
 
-// ---------- Minyan weekdays (ימי המניין): which days count and when registration is open ----------
+// ---------- Minyan weekdays (ימי הפעילות): which days count and when registration is open ----------
 {
   const envD = makeEnv(); const Q = envD.ctx; Q.setup();
   const k = envD.props.KIOSK_KEY, tz = 'Asia/Jerusalem';
@@ -669,7 +718,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert.equal(Q.daysLabel_([0, 1, 2, 3, 4, 5]), 'א׳–ו׳'); assert.equal(Q.daysLabel_([0, 2]), 'א׳, ג׳');
   // default: Sunday to Friday, written in the sheet
   const sh = envD.ss.getSheetByName('הגדרות');
-  const row = sh.data.findIndex(x => x[0] === 'ימי המניין') + 1;
+  const row = sh.data.findIndex(x => x[0] === 'ימי הפעילות') + 1;
   assert(row > 0, 'the setting row exists'); assert.equal(sh.data[row - 1][1], 'א ב ג ד ה ו');
   assert.equal(row, sh.data.findIndex(x => x[0] === 'אחוז נוכחות מינימלי לדוח לרבי') + 2, 'added at the end');
   assert.deepEqual(Array.from(Q.readSettings_(envD.ss, tz).days), [0, 1, 2, 3, 4, 5]);
@@ -680,8 +729,8 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   let g = W('gabbaiSettings', k, s);
   assert.deepEqual(g.days, [0, 1, 2, 3, 4, 5]);
   const base = { name: g.name, from: 0, to: 24, start: Q.addDays_(g.today, -13), end: g.end, threshold: 50, rebbe: 25 };
-  assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { days: [] })), /לפחות יום מניין אחד/);
-  assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { days: [7] })), /לפחות יום מניין אחד/, 'not a weekday: dropped');
+  assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { days: [] })), /לפחות יום פעילות אחד/);
+  assert.throws(() => W('gabbaiSaveSettings', k, s, Object.assign({}, base, { days: [7] })), /לפחות יום פעילות אחד/, 'not a weekday: dropped');
   g = W('gabbaiSaveSettings', k, s, Object.assign({}, base, { days: [4, 0, 1, 2, 3] }));
   assert.deepEqual(g.days, [0, 1, 2, 3, 4]); assert.equal(sh.data[row - 1][1], 'א ב ג ד ה');
   g = W('gabbaiSaveSettings', k, s, base);
@@ -692,7 +741,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert(st.days.length >= 8 && st.days.every(d => Q.dow_(d) <= 4), 'only Sunday–Thursday count: ' + st.days.join(','));
   W('kioskSubmit', k, { phone: '0521111111', first: 'משה', last: 'כהן', session: s, date: Q.addDays_(fri, -1) });
   const r = W('kioskSubmit', k, { phone: '0521111111', session: s, date: fri });
-  assert.equal(r.ok, false); assert(/ביום זה אין מניין.*א׳–ה׳/.test(r.message), r.message);
+  assert.equal(r.ok, false); assert(/ביום זה אין פעילות.*א׳–ה׳/.test(r.message), r.message);
   const imp = W('gabbaiParseImport', k, s, fri.slice(8, 10) + '.' + fri.slice(5, 7) + ': לוי', '');
   assert.equal(imp.dateInfo[fri].offDay, true); assert.deepEqual(imp.days, [0, 1, 2, 3, 4]);
   assert.equal(W('gabbaiQueueImport', k, s, imp.rows).rejected, 1);
@@ -704,7 +753,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
     const init = W('kioskInit', k, '');
     assert.equal(init.minyanDay, false); assert.deepEqual(init.days, others);
     const self = W('kioskSubmit', k, { first: 'א', last: 'ב', device: 'mobile' });
-    assert.equal(self.ok, false); assert(/^היום אין מניין/.test(self.message), self.message);
+    assert.equal(self.ok, false); assert(/^היום אין פעילות/.test(self.message), self.message);
     W('gabbaiSaveSettings', k, s, Object.assign({}, base, { days: [dw] }));
     assert.equal(W('kioskInit', k, '').minyanDay, true);
   }
@@ -717,7 +766,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert.equal(g.gabbaiName, 'ישראל ישראלי'); assert.equal(g.gabbaiPhone, '050-1112233');
   const gRow = label => sh.data.find(x => x[0] === label);
   assert.equal(gRow('טלפון הגבאי')[1], '050-1112233', 'kept as text');
-  assert(sh.data.findIndex(x => x[0] === 'טלפון הגבאי') > sh.data.findIndex(x => x[0] === 'ימי המניין'), 'new rows at the end');
+  assert(sh.data.findIndex(x => x[0] === 'טלפון הגבאי') > sh.data.findIndex(x => x[0] === 'ימי הפעילות'), 'new rows at the end');
   ln = W('gabbaiLink', k, s);
   assert.deepEqual(ln.gabbai, { name: 'ישראל ישראלי', phone: '050-1112233' });
   g = W('gabbaiSaveSettings', k, s, base);
@@ -808,8 +857,8 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert.equal(N.clientError(k, { kind: 'call', page: 'kiosk', where: 'kioskSubmit', message: 'TypeError: Cannot read properties of undefined (reading \'id\')' }), true);
   assert.equal(envN.sent.length, 1);
   const m = envN.sent[0];
-  assert.equal(m.to, 'maintainer@example.com'); assert.equal(m.name, 'מניין — התראות');
-  assert(/^⚠ shulA · מניין שחרית$/.test(m.subject), m.subject);
+  assert.equal(m.to, 'maintainer@example.com'); assert.equal(m.name, 'פעילות — התראות');
+  assert(/^⚠ shulA · פעילות חדשה$/.test(m.subject), m.subject);
   assert(/\nחשבון: minyan-owner@example\.com\n/.test(m.body), 'which Google account: ' + m.body); assert(/kiosk · kioskSubmit: TypeError/.test(m.body), m.body);
   assert(/הגיליון: https:\/\/docs\.google\.com\/spreadsheets\/d\//.test(m.body), 'a link to the Sheet');
   N.clientError(k, { kind: 'call', page: 'kiosk', where: 'kioskSubmit', message: 'TypeError: Cannot read properties of undefined (reading \'id\')' });
@@ -847,10 +896,10 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   setRow('תחילת התקופה', N.keyToDate_(N.addDays_(today, -14), tz)); setRow('סוף התקופה', N.keyToDate_(N.addDays_(today, 7), tz));
   N.dailyCheck();
   const d = envN.sent[envN.sent.length - 1];
-  assert.equal(d.subject, 'בדיקה יומית · shulA · מניין שחרית');
+  assert.equal(d.subject, 'בדיקה יומית · shulA · פעילות חדשה');
   assert(/כתובת דף הרישום לא הוגדרה/.test(d.body), d.body);
   assert(/התקופה מסתיימת ב-.* \(עוד 7 ימים\)/.test(d.body), d.body);
-  assert(/אין אף רישום ב-3 ימי המניין האחרונים/.test(d.body), d.body);
+  assert(/אין אף רישום ב-3 ימי הפעילות האחרונים/.test(d.body), d.body);
   // one registration yesterday-ish (a minyan day) → no "no registrations" line
   let lastDay = N.addDays_(today, -1); while (!N.isMinyanDay_(N.readSettings_(envN.ss, tz), lastDay)) lastDay = N.addDays_(lastDay, -1);
   const sess = N.kioskLogin(k, N.gabbaiPin_()).token;
@@ -867,14 +916,14 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   assert(/נשלחה/.test(envN.log.filter(l => l[0] === 'alert').slice(-1)[0][1]));
   env0.ctx.menuTestAlert(); assert(/אינן מופעלות/.test(env0.log.filter(l => l[0] === 'alert').slice(-1)[0][1]), 'no channel: says so');
   // the minyan's Google account: recorded by setup in its own row, read-only, put back after a manual change
-  const acc = row('חשבון Google של המניין');
+  const acc = row('חשבון Google של הפעילות');
   assert(acc > row('טלפון הגבאי'), 'at the end'); assert.equal(sh.data[acc - 1][1], 'minyan-owner@example.com');
-  const locks = sh.getProtections('RANGE').filter(p => p.getDescription() === 'חשבון Google של המניין — נרשם אוטומטית');
+  const locks = sh.getProtections('RANGE').filter(p => p.getDescription() === 'חשבון Google של הפעילות — נרשם אוטומטית');
   assert.equal(locks.length, 1); assert.equal(locks[0].p.row, acc); assert.equal(locks[0].p.col, 2); assert.equal(locks[0].p.warningOnly, true);
   envN.userEdit('הגדרות', 'B' + acc, 'someone@example.com');
   assert.equal(sh.data[acc - 1][1], 'minyan-owner@example.com', 'a manual change is put back');
   envN.userEdit('הגדרות', 'B' + row('שם הגבאי'), 'ישראל'); assert.equal(sh.data[row('שם הגבאי') - 1][1], 'ישראל', 'other rows stay editable');
-  N.setup(); assert.equal(sh.getProtections('RANGE').filter(p => p.getDescription() === 'חשבון Google של המניין — נרשם אוטומטית').length, 1, 'one protection, also after setup again');
+  N.setup(); assert.equal(sh.getProtections('RANGE').filter(p => p.getDescription() === 'חשבון Google של הפעילות — נרשם אוטומטית').length, 1, 'one protection, also after setup again');
   console.log('notifications OK');
 }
 
@@ -977,14 +1026,14 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   const days = () => { const c = Z.loadCtx_(envS.ss); return Array.from(Z.computeStats_(c, '2026-11-08', sat).days); };
   // the default: no Shabbat
   assert.equal(Z.kioskInit(k, '').minyanDay, false);
-  let x = self(); assert.equal(x.ok, false); assert(/^היום אין מניין/.test(x.message), x.message);
+  let x = self(); assert.equal(x.ok, false); assert(/^היום אין פעילות/.test(x.message), x.message);
   assert.equal(days().length, 6);
   let imp = Z.gabbaiParseImport(k, session, posted, '');
   assert.equal(imp.rows[0].date, fri); assert.equal(imp.rows[0].shifted, true);
   assert.equal(Z.gabbaiQueueImport(k, session, [{ date: sat, name: 'לוי' }]).rejected, 1);
   // chosen on the tools page
   const g = Z.gabbaiSaveSettings(k, session, Object.assign(Z.gabbaiSettings(k, session), { days: [0, 1, 2, 3, 4, 5, 6] }));
-  assert.deepEqual(Array.from(g.days), [0, 1, 2, 3, 4, 5, 6]); assert.equal(sh.getRange(cell('ימי המניין')).getValue(), 'א ב ג ד ה ו ש');
+  assert.deepEqual(Array.from(g.days), [0, 1, 2, 3, 4, 5, 6]); assert.equal(sh.getRange(cell('ימי הפעילות')).getValue(), 'א ב ג ד ה ו ש');
   assert.equal(Z.kioskInit(k, '').minyanDay, true);
   x = self(); assert.equal(x.ok, true); assert.equal(x.date, sat);
   assert.equal(days().length, 7); assert(days().includes(sat), 'Shabbat counts');
@@ -998,9 +1047,9 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   imp = Z.gabbaiParseImport(k, session, 'מוצאי שבת 14/11 פרידמן\nמוצ״ש 14/11\nלוי', '');
   assert.deepEqual(Array.from(imp.rows, r => r.date + r.name), [sat + 'פרידמן', sat + 'לוי']);
   // still an ordinary day in every other way
-  set('ימי המניין', 'א-ה, ש'); assert.equal(Z.kioskInit(k, '').minyanDay, true);
+  set('ימי הפעילות', 'א-ה, ש'); assert.equal(Z.kioskInit(k, '').minyanDay, true);
   Z.gabbaiSetNoMinyan(k, session, [sat]); assert.equal(self().ok, false); assert(!days().includes(sat));
-  Z.setup(); assert.equal(sh.getRange(cell('ימי המניין')).getValue(), 'א-ה, ש', 'setup keeps the choice');
+  Z.setup(); assert.equal(sh.getRange(cell('ימי הפעילות')).getValue(), 'א-ה, ש', 'setup keeps the choice');
   console.log('Motzaei Shabbat as a minyan day OK');
 }
 
@@ -1023,7 +1072,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   const before = p => Math.round((C.sunEvening_('2027-01-01', p, 0.833) - ST('2027-01-01', p).start) / 60000);
   assert(before(tlv) >= 18 && before(tlv) <= 19); assert(before(jlm) >= 40 && before(jlm) <= 41); assert(before({ lat: 32.8, lng: 35 }) >= 30);
 
-  set('רישום עצמי פתוח משעה', '8:00'); set('רישום עצמי פתוח עד שעה', '20:00'); set('ימי המניין', 'א-ש');
+  set('רישום עצמי פתוח משעה', '8:00'); set('רישום עצמי פתוח עד שעה', '20:00'); set('ימי הפעילות', 'א-ש');
   set('תחילת התקופה', C.keyToDate_('2026-12-20', tz)); set('סוף התקופה', C.keyToDate_('2027-01-30', tz));
   const t = ST('2027-01-01', null), iso = ms => new Date(ms).toISOString();
   const self = first => C.kioskSubmit(k, { device: 'mobile', first: first, last: 'כהן' });
@@ -1044,7 +1093,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   C.gabbaiSettings(k, C.kioskLogin(k, C.gabbaiPin_()).token);
   at('2027-01-02T22:10:00Z'); assert.equal(self('שם').ok, false, 'after midnight: Sunday, by its own hours');
   // not one of the minyan's days: closed on Motzaei Shabbat too, but the gabbai can work
-  set('ימי המניין', 'א-ו'); at(iso(t.end + 1000)); assert.equal(self('שם').ok, false); C.kioskLogin(k, C.gabbaiPin_());
+  set('ימי הפעילות', 'א-ו'); at(iso(t.end + 1000)); assert.equal(self('שם').ok, false); C.kioskLogin(k, C.gabbaiPin_());
   // every week of a year: starts on Friday, ends on Saturday evening
   for (let f = '2027-01-01'; f < '2028-01-01'; f = C.addDays_(f, 7)) {
     if (ST(f, tlv).tov) continue;                                           // joined with Yom Tov: checked below
@@ -1074,7 +1123,7 @@ G.menuKioskLink(); assert(env.ui.lastDialog.includes('/exec?k=' + key)); console
   // Shavuot on a Friday joins the Shabbat after it
   c = Y.closureOf_('2027-06-12', null); assert.equal(local(c.start).slice(0, 10), '2027-06-10'); assert.equal(local(c.end).slice(0, 10), '2027-06-12');
 
-  set('רישום עצמי פתוח משעה', '0:00'); set('רישום עצמי פתוח עד שעה', '24:00'); set('ימי המניין', 'א-ש');
+  set('רישום עצמי פתוח משעה', '0:00'); set('רישום עצמי פתוח עד שעה', '24:00'); set('ימי הפעילות', 'א-ש');
   set('תחילת התקופה', Y.keyToDate_('2026-09-06', tz)); set('סוף התקופה', Y.keyToDate_('2027-12-31', tz));
   const self = first => Y.kioskSubmit(k, { device: 'mobile', first: first, last: 'כהן' });
   const now = () => { const x = Y.kioskInit(k, '').closedNow; return x && x.title + '|' + x.text; };

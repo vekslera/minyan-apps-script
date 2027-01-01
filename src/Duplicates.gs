@@ -14,7 +14,7 @@ function menuFindDuplicates() {
     sh.getRange(2, 6, rows.length, 1).insertCheckboxes();
   }
   sh.activate();
-  toast_(rows.length ? 'נמצאו ' + rows.length + ' כפילויות אפשריות. סמנו "למזג?" ליד הנכונות, ואז: מניין ← מיזוג הכפילויות המסומנות.'
+  toast_(rows.length ? 'נמצאו ' + rows.length + ' כפילויות אפשריות. סמנו "למזג?" ליד הנכונות, ואז: פעילות ← מיזוג הכפילויות המסומנות.'
                      : 'לא נמצאו כפילויות.');
 }
 

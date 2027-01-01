@@ -17,7 +17,7 @@ function posterTexts(r) {
   var prize = String(r.prize || '').trim();
   var t = {
     top: 'בס"ד',
-    title: String(r.name || '').trim() || 'רישום למניין',
+    title: String(r.name || '').trim() || 'רישום לפעילות',
     promo: thr > 0 ? (prize ? 'מבצע!!! הגרלה על ' + prize : 'מבצע!!! הגרלה!') : '',
     lottery: thr > 0 ? 'משתתפים בהגרלה: מי שהגיע ' + thr + '% מהתפילות.' : '',
     rebbe: reb > 0 ? 'יוזכרו בדו"ח מיוחד לרבי: מי שהגיע ' + reb + '% מהתפילות.' : '',

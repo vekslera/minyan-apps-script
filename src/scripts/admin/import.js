@@ -24,11 +24,11 @@ function parseImport() {
 function groupIssue(g) {
   if (!g.date) return { level: 'e', text: 'חסר תאריך — בחרו תאריך' };
   if (g.date > S.imp.today) return { level: 'e', text: 'תאריך עתידי' };
-  if (S.imp.days && S.imp.days.indexOf(dow(g.date)) < 0) return { level: 'e', text: dow(g.date) === 6 ? 'שבת — תקנו את התאריך' : 'ביום זה אין מניין (' + daysLabel_(S.imp.days) + ') — תקנו את התאריך' };
+  if (S.imp.days && S.imp.days.indexOf(dow(g.date)) < 0) return { level: 'e', text: dow(g.date) === 6 ? 'שבת — תקנו את התאריך' : 'ביום זה אין פעילות (' + daysLabel_(S.imp.days) + ') — תקנו את התאריך' };
   if (g.shifted && g.date === g.orig) return { level: 'w', text: 'ההודעה נשלחה בשבת/מוצאי שבת — נרשם ליום שישי. בדקו.' };
   if (g.onShabbat && g.date === g.orig) return { level: 'w', text: 'ההודעה נשלחה בשבת/מוצאי שבת — נרשם למוצאי שבת. אם זו הרשימה של יום שישי, תקנו את התאריך.' };
   var info = S.imp.info[g.date];
-  if (info && info.noMinyan) return { level: 'w', text: 'מסומן כיום ללא מניין' };
+  if (info && info.noMinyan) return { level: 'w', text: 'מסומן כיום ללא פעילות' };
   if (info && info.recorded) return { level: 'w', text: 'כבר יש ' + info.recorded + ' רישומים לתאריך זה (כפולים לא ייספרו פעמיים)' };
   return null;
 }
@@ -84,7 +84,7 @@ function queueImport() {
     busy(false);
     S.imp = null; $('waText').value = ''; $('preview').innerHTML = '';
     go('review');
-    flash('revNote', 'ok', 'נוספו ' + res.added + ' רישומים לבדיקה' + (res.rejected ? ' (' + res.rejected + ' נדחו: תאריך לא תקין או יום בלי מניין)' : '') +
+    flash('revNote', 'ok', 'נוספו ' + res.added + ' רישומים לבדיקה' + (res.rejected ? ' (' + res.rejected + ' נדחו: תאריך לא תקין או יום בלי פעילות)' : '') +
           '. לכל שם: בחרו את האדם הנכון, אשרו או הוסיפו טלפון, ולחצו "שמירה".');
   });
 }

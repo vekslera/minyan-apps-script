@@ -141,7 +141,7 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
     posterTexts({ name: 'מניין לדוגמה', prize: 'פרס לדוגמה', threshold: 70, rebbe: 25, from: 'א׳ בכסלו', to: 'ב׳ בטבת', dev: {} }),
     posterTexts({ name: 'מניין לדוגמה', prize: 'פרס לדוגמה', threshold: 0, rebbe: 0, from: 'א׳ בכסלו', to: '', dev: {} }),
     posterTexts({ name: 'מניין לדוגמה', prize: '', threshold: 60, rebbe: 0, dev: {} })]);
-  assert.equal(tx[0].title, 'רישום למניין', 'no name → "רישום למניין"');
+  assert.equal(tx[0].title, 'רישום לפעילות', 'no name → "רישום לפעילות"');
   assert.equal(tx[0].who, 'גש למפתח או שלח סמס למספר'); assert.equal(tx[0].phone, '050-0000000'); assert.equal(tx[0].dev, '');
   assert.equal(tx[1].who, 'גש לישראל או שלח סמס למספר', 'no "גבאי" before the name'); assert.equal(tx[1].phone, '050-1111111');
   assert.equal(tx[1].dev, 'תקלה טכנית? פנה למפתח, למספר 050-0000000', 'the developer too');
@@ -252,28 +252,28 @@ const IPHONE = 'Mozilla/5.0 (iPhone; CPU iPhone OS 17_5 like Mac OS X) AppleWebK
   await p.selectOption('#setFrom', '11'); await p.selectOption('#setTo', '8'); await p.click('#setSave'); await p.waitForTimeout(200);
   assert(/לפני/.test(await p.textContent('#settingsNote')), 'hours checked in the page');
   assert.equal(await p.$eval('#setFrom', s => s.options[17].text), '8:30', 'half-hour steps');
-  await p.fill('#setName', 'מניין סטיינבך'); await p.selectOption('#setFrom', '8.5'); await p.selectOption('#setTo', '11'); await p.fill('#setPct', '70'); await p.fill('#setRebbe', '30');
+  await p.fill('#setName', 'מניין לדוגמה'); await p.selectOption('#setFrom', '8.5'); await p.selectOption('#setTo', '11'); await p.fill('#setPct', '70'); await p.fill('#setRebbe', '30');
   await p.click('#setSave'); await p.waitForTimeout(400);
   console.log('settings:', (await p.textContent('#settingsNote')).trim(), '| header:', await p.textContent('#sub'));
   const sNow = G.readSettings_(env.ss, 'Asia/Jerusalem');
   assert.equal(sNow.from, 8.5); assert.equal(sNow.to, 11); assert.equal(sNow.rebbe, 30);
-  assert(/מ-8:30 עד 11:00/.test(await p.textContent('#settingsNote'))); assert.equal(sNow.threshold, 70); assert.equal(sNow.name, 'מניין סטיינבך');
+  assert(/מ-8:30 עד 11:00/.test(await p.textContent('#settingsNote'))); assert.equal(sNow.threshold, 70); assert.equal(sNow.name, 'מניין לדוגמה');
   // minyan weekdays: seven boxes (Shabbat off by default), at least one, Sunday–Thursday saved as letters
   assert.equal(await p.$$eval('.dayBox:checked', b => b.length), 6, 'Sunday–Friday by default');
   assert.equal(await p.$$eval('.dayBox', b => b.length), 7); assert(!(await (await p.$$('.dayBox'))[6].isChecked()), 'Shabbat off by default');
   for (const b of await p.$$('.dayBox')) await b.uncheck();
   await p.click('#setSave'); await p.waitForTimeout(200);
-  assert(/לפחות יום מניין אחד/.test(await p.textContent('#settingsNote')), 'at least one day, checked in the page');
+  assert(/לפחות יום פעילות אחד/.test(await p.textContent('#settingsNote')), 'at least one day, checked in the page');
   for (const b of (await p.$$('.dayBox')).slice(0, 5)) await b.check();
   await p.click('#setSave'); await p.waitForTimeout(400);
-  assert(/ימי מניין: א׳–ה׳/.test(await p.textContent('#settingsNote')), await p.textContent('#settingsNote'));
+  assert(/ימי פעילות: א׳–ה׳/.test(await p.textContent('#settingsNote')), await p.textContent('#settingsNote'));
   assert.deepEqual(Array.from(G.readSettings_(env.ss, 'Asia/Jerusalem').days), [0, 1, 2, 3, 4]);
   assert.equal(await p.$$eval('label.opt.sel', l => l.length), 5, 'chosen days highlighted');
   await p.screenshot({ path: 'test/shots/g13-phone-days.png', fullPage: true });
   await (await p.$$('.dayBox'))[5].check(); await p.click('#setSave'); await p.waitForTimeout(400);
   assert.equal(G.readSettings_(env.ss, 'Asia/Jerusalem').days.length, 6);
   await (await p.$$('.dayBox'))[6].check(); await p.click('#setSave'); await p.waitForTimeout(400);
-  assert(/ימי מניין: א׳–מוצאי שבת/.test(await p.textContent('#settingsNote')), await p.textContent('#settingsNote'));
+  assert(/ימי פעילות: א׳–מוצאי שבת/.test(await p.textContent('#settingsNote')), await p.textContent('#settingsNote'));
   assert(!(await overflow(p)), 'seven days fit on a phone');
   await p.screenshot({ path: 'test/shots/g13-phone-shabbat.png', fullPage: true });
   await (await p.$$('.dayBox'))[6].uncheck(); await p.click('#setSave'); await p.waitForTimeout(400);

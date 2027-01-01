@@ -37,7 +37,7 @@ function showReportText_(ctx, text, title, noSheet) {
 
 function weeklyText_(ctx, stats) {
   const lines = ['*' + ctx.settings.name + ' — נוכחות ' + fmtShort_(stats.start) + ' עד ' + fmtShort_(stats.end) + '*',
-                 stats.days.length + ' ימי מניין', ''];
+                 stats.days.length + ' ימי פעילות', ''];
   stats.rows.forEach((r, i) => lines.push((i + 1) + '. ' + displayName_(r.person) + ' — ' + r.count + '/' + stats.days.length));
   if (!stats.rows.length) lines.push('(אין רישומים)');
   return lines.join('\n');
@@ -78,10 +78,10 @@ function finalText_(ctx, stats, soFar) {
   const lottery = stats.threshold > 0;                                         // 0 = no lottery: no ✓ and no lottery lines
   const lines = ['*' + ctx.settings.name + ' — סיכום התקופה ' + fmtShort_(stats.start) + ' עד ' + fmtShort_(stats.end) +
                  (soFar ? ' (עד היום)' : '') + '*',
-                 n + ' ימי מניין' + (lottery ? ' · בהגרלה: ' + stats.threshold + '% ומעלה' + (n ? ' (לפחות ' + need + ' מתוך ' + n + ')' : '') : ''), ''];
+                 n + ' ימי פעילות' + (lottery ? ' · בהגרלה: ' + stats.threshold + '% ומעלה' + (n ? ' (לפחות ' + need + ' מתוך ' + n + ')' : '') : ''), ''];
   stats.rows.forEach((r, i) => lines.push((i + 1) + '. ' + displayName_(r.person) + ' — ' + r.count + '/' + n + (r.eligible ? ' ✓' : '')));
   if (!stats.rows.length) lines.push('(אין רישומים)');
-  if (lottery) lines.push('', eligible ? '✓ = משתתף בהגרלה (' + eligible + ')' : 'עדיין אין מי שהגיע ל-' + stats.threshold + '% מימי המניין.');
+  if (lottery) lines.push('', eligible ? '✓ = משתתף בהגרלה (' + eligible + ')' : 'עדיין אין מי שהגיע ל-' + stats.threshold + '% מימי הפעילות.');
   lines.push('', 'יישר כח לכל המתפללים!');
   return lines.join('\n');
 }
@@ -102,9 +102,9 @@ function rebbeReport_(ctx) {
     .sort((a, b) => sortKey(a.person).localeCompare(sortKey(b.person), 'he'));
   const soFar = s.end > todayKey_(ctx.tz);
   const lines = ['*דוח לרבי — ' + s.name + '*',
-                 fmtShort_(stats.start) + ' עד ' + fmtShort_(stats.end) + (soFar ? ' (עד היום)' : '') + ' · ' + n + ' ימי מניין', ''];
+                 fmtShort_(stats.start) + ' עד ' + fmtShort_(stats.end) + (soFar ? ' (עד היום)' : '') + ' · ' + n + ' ימי פעילות', ''];
   rows.forEach((r, i) => lines.push((i + 1) + '. ' + displayName_(r.person)));
-  if (!rows.length) lines.push('(עדיין אין מי שהגיע ל-' + thr + '% מימי המניין)');
+  if (!rows.length) lines.push('(עדיין אין מי שהגיע ל-' + thr + '% מימי הפעילות)');
   return { text: lines.join('\n'), names: rows.length, days: n, threshold: thr, start: fmtKey_(stats.start), end: fmtKey_(stats.end),
            missing: stats.missing.map(fmtShort_), pending: countPending_(ctx.ss) };
 }
@@ -151,11 +151,11 @@ function writeReport_(ctx, sheetName, title, stats, withEligibility, fromWeb) {
 
   const pending = countPending_(ss);
   const eligibleCount = stats.rows.filter(r => r.eligible).length;
-  const info = 'תקופה: ' + fmtKey_(stats.start) + ' – ' + fmtKey_(stats.end) + '   ·   ימי מניין: ' + stats.days.length +
+  const info = 'תקופה: ' + fmtKey_(stats.start) + ' – ' + fmtKey_(stats.end) + '   ·   ימי פעילות: ' + stats.days.length +
     (withEligibility ? '   ·   משתתפים בהגרלה (' + stats.threshold + '% ומעלה): ' + eligibleCount + ' מתוך ' + stats.rows.length : '');
   const warn = [];
   if (stats.missing.length) warn.push('אין אף רישום בימים: ' + stats.missing.map(fmtShort_).join(', ') +
-                                      ' — יש לייבא את הרשימה מוואטסאפ, או לסמן כיום ללא מניין בהגדרות.');
+                                      ' — יש לייבא את הרשימה מוואטסאפ, או לסמן כיום ללא פעילות בהגדרות.');
   if (pending) warn.push(pending + ' רישומים ממתינים בבדיקה ועדיין לא נספרו.');
 
   sh.getRange(1, 1).setValue(title).setFontWeight('bold').setFontSize(14);
@@ -193,9 +193,9 @@ function menuDraw() {
   if (!(s.threshold > 0)) { ui.alert(LOTTERY_OFF); return; }
   if (!s.start || !s.end) { ui.alert(NO_PERIOD); return; }
   const info = drawInfo_(ctx);
-  if (!info.eligible.length) { ui.alert('עדיין אין מי שהגיע ל-' + info.threshold + '% מימי המניין'); return; }
+  if (!info.eligible.length) { ui.alert('עדיין אין מי שהגיע ל-' + info.threshold + '% מימי הפעילות'); return; }
   const ok = ui.alert('הגרלה',
-    info.eligible.length + ' משתתפים (' + info.threshold + '% ומעלה מתוך ' + info.days + ' ימי מניין).' +
+    info.eligible.length + ' משתתפים (' + info.threshold + '% ומעלה מתוך ' + info.days + ' ימי פעילות).' +
     (info.pending ? '\n\nשימו לב: ' + info.pending + ' רישומים ממתינים בבדיקה ועדיין לא נספרו.' : '') + '\n\nלהגריל עכשיו?',
     ui.ButtonSet.YES_NO);
   if (ok !== ui.Button.YES) return;
@@ -219,7 +219,7 @@ function draw_(ctx) {
   if (!(ctx.settings.threshold > 0)) throw new Error(LOTTERY_OFF);
   const stats = computeStats_(ctx, ctx.settings.start, ctx.settings.end);
   const eligible = stats.rows.filter(r => r.eligible);
-  if (!eligible.length) throw new Error('עדיין אין מי שהגיע ל-' + stats.threshold + '% מימי המניין');
+  if (!eligible.length) throw new Error('עדיין אין מי שהגיע ל-' + stats.threshold + '% מימי הפעילות');
   const w = eligible[Math.floor(Math.random() * eligible.length)];
   const log = ensureSheet_(ctx.ss, SH.DRAWS, DRAWS_HDR);
   appendRows_(log, [[new Date(), displayName_(w.person), w.person.id, Math.round(w.pct * 100) + '%',

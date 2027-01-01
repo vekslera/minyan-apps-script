@@ -22,7 +22,7 @@ function readSettings_(ss, tz) {
     const v = sh.getRange(1, 1, Math.max(sh.getLastRow(), 2), 5).getValues();
     const map = {}, notes = {};
     v.forEach(r => {
-      const k = String(r[0]).trim();
+      const k = settingLabel_(r[0]);                                 // Wording.gs: also the old labels
       if (!k) return;
       const hourRow = k === SET.FROM || k === SET.TO;
       map[k] = hourRow ? parseHour_(r[1], null, tz) : r[1] instanceof Date ? toKey_(r[1], tz) : r[1];
@@ -35,7 +35,7 @@ function readSettings_(ss, tz) {
   const num = (x, d) => (x === '' || x == null || isNaN(Number(x))) ? d : Number(x);
   const excluded = new Set(raw.excluded);
   return Object.assign(kidsSettings_(map), {                              // Children.gs: who, adults, kids, waGroup
-           name: String(map[SET.NAME] || 'מניין שחרית').trim(), start: toKey_(map[SET.START], tz), end: toKey_(map[SET.END], tz),
+           name: String(map[SET.NAME] || NEW_NAME).trim(), start: toKey_(map[SET.START], tz), end: toKey_(map[SET.END], tz),
            days: parseDays_(map[SET.DAYS]) || DEFAULT_DAYS.slice(),       // weekdays 0 (Sunday) … 6 (Motzaei Shabbat, only when chosen)
            gabbaiName: String(map[SET.GNAME] == null ? '' : map[SET.GNAME]).trim(), gabbaiPhone: phoneCell_(map[SET.GPHONE]),
            prize: String(map[SET.PRIZE] == null ? '' : map[SET.PRIZE]).trim(),
@@ -70,7 +70,7 @@ function shulFromSheet_(map, notes) {
 function setSettings_(values, notes) {
   const sh = sheet_(SpreadsheetApp.getActive(), SH.SETTINGS);
   const n = Math.max(sh.getLastRow(), 1);
-  const labels = sh.getRange(1, 1, n, 1).getValues().map(r => String(r[0]).trim());
+  const labels = sh.getRange(1, 1, n, 1).getValues().map(r => settingLabel_(r[0]));
   let last = labels.reduce((m, l, i) => (l ? i + 1 : m), 0);      // last row used in column A (column E may be longer)
   const rowOf = label => {
     let i = labels.indexOf(label);
@@ -107,7 +107,7 @@ function parseHour_(v, def, tz) {
 
 // ---- Script cache: makes registration-page lookups cheap. Never the source of truth for writes. ----
 
-const CACHE_KEYS = { PEOPLE: 'people.v1', SETTINGS: 'settings.v1' };
+const CACHE_KEYS = { PEOPLE: 'people.v1', SETTINGS: 'settings.v2' };
 const CACHE_SECONDS = 600;
 function cache_() { try { return CacheService.getScriptCache(); } catch (e) { return null; } }
 function cacheGetJson_(k) {
@@ -150,7 +150,7 @@ function appendRows_(sh, rows) {
   sh.getRange(sh.getLastRow() + 1, 1, rows.length, rows[0].length).setValues(rows);
 }
 
-function toast_(msg) { SpreadsheetApp.getActive().toast(msg, 'מניין', 10); }
+function toast_(msg) { SpreadsheetApp.getActive().toast(msg, 'פעילות', 10); }
 
 function escHtml_(s) {
   return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');

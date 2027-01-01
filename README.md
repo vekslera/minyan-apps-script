@@ -1,4 +1,4 @@
-# Minyan attendance tracker (מעקב נוכחות במניין)
+# Minyan attendance tracker (מעקב נוכחות)
 
 Built with Google Scripts · By **Alex Veksler** · [vekslera@gmail.com](mailto:vekslera@gmail.com) · +972-52-8353205
 
@@ -52,7 +52,7 @@ Sign in to Chrome with **only** the minyan account while installing, or use a se
 ## 2. Create the Sheet and its script project
 
 1. Go to <https://sheets.google.com> → **Blank spreadsheet / גיליון אלקטרוני ריק**.
-2. Rename it (top left), e.g. `נוכחות מניין`.
+2. Rename it (top left), e.g. `נוכחות`.
 3. Menu **Extensions / תוספים → Apps Script**. A new tab opens with the script editor. This script is *bound* to the Sheet.
 4. Rename the project (top left, "Untitled project / פרויקט ללא שם"), e.g. `minyan-attendance`.
 
@@ -101,7 +101,7 @@ clasp login                # opens a browser: choose the minyan account and allo
 **Push:**
 
 ```bash
-clasp status      # lists what will be uploaded from src/: 22 .gs files, 7 .html files (one in styles/), 29 scripts/…/*.js files, appsscript.json
+clasp status      # lists what will be uploaded from src/: 23 .gs files, 7 .html files (one in styles/), 29 scripts/…/*.js files, appsscript.json
 clasp push -f     # -f overwrites the project's manifest without asking
 ```
 
@@ -121,7 +121,7 @@ In the script editor (all the files are in the `src/` folder):
    `scripts/admin/helpers`, `scripts/admin/import`, `scripts/admin/review`, `scripts/admin/main`,
    `scripts/gabbai/main`, `scripts/gabbai/reports`, `scripts/gabbai/draw`, `scripts/gabbai/duplicates`, `scripts/gabbai/person`, `scripts/gabbai/link`, `scripts/gabbai/poster`, `scripts/gabbai/shul`, `scripts/gabbai/settings`, `scripts/gabbai/pin`,
    `scripts/dialogs/linkDialog`, `scripts/dialogs/reportText`.
-5. No `Secrets` file is needed: the page address is pasted in **מניין → כתובת דף הרישום (הדבקה)**, and everything else is configured in the הגדרות sheet and on the gabbai tools page.
+5. No `Secrets` file is needed: the page address is pasted in **פעילות → כתובת דף הרישום (הדבקה)**, and everything else is configured in the הגדרות sheet and on the gabbai tools page.
 6. The manifest: **Project Settings / הגדרות הפרויקט** (⚙) → tick **Show "appsscript.json" manifest file in editor**. Back in the editor, open `appsscript.json` and replace its content with the content of `src/appsscript.json`. It sets the time zone (Israel) and how the page is published.
 7. Save (Ctrl+S).
 
@@ -139,7 +139,7 @@ In the script editor (all the files are in the `src/` folder):
    - If permissions are listed with checkboxes, tick all of them (**Select all / בחירת הכול**), then **Continue / המשך**.
 4. **Switch to the Sheet tab.** setup() finishes with a popup, "ההגדרה הושלמה", that appears in the Sheet, not in the editor. Click **OK**. Until you do, the editor's log stays at "Execution started" and eventually times out after 6 minutes.
 
-**Result:** the Sheet now has the tabs **הוראות · הגדרות · אנשים · נוכחות · לבדיקה · כפילויות**, and a **מניין** menu appears in the menu bar. Reload the Sheet if you don't see the menu. Running `setup` again is safe: it never overwrites data, settings or the link key.
+**Result:** the Sheet now has the tabs **הוראות · הגדרות · אנשים · נוכחות · לבדיקה · כפילויות**, and a **פעילות** menu appears in the menu bar. Reload the Sheet if you don't see the menu. Running `setup` again is safe: it never overwrites data, settings or the link key.
 
 ---
 
@@ -160,7 +160,7 @@ Create a **new** deployment only this once. Later code updates go to the **same*
 
 Route A alternative: `clasp create-deployment -d "registration page"` prints the deployment ID.
 
-**Without `Secrets.gs`** (route B, or a copy made from the template): **מניין → כתובת דף הרישום (הדבקה)** → paste the Web app URL. It is kept in the script's properties, not in the sheet, and can be replaced the same way. (**קישור לדף הרישום** also asks for it while none is known.) The address Google itself reports for the script is never used: in a copy it opened a Drive error page.
+**Without `Secrets.gs`** (route B, or a copy made from the template): **פעילות → כתובת דף הרישום (הדבקה)** → paste the Web app URL. It is kept in the script's properties, not in the sheet, and can be replaced the same way. (**קישור לדף הרישום** also asks for it while none is known.) The address Google itself reports for the script is never used: in a copy it opened a Drive error page.
 
 ---
 
@@ -168,7 +168,7 @@ Route A alternative: `clasp create-deployment -d "registration page"` prints the
 
 Settings come in two kinds:
 
-- **Set once, by whoever installs the project** → the page address, pasted in **מניין → כתובת דף הרישום (הדבקה)** ([§5](#5-publish-the-registration-page-web-app)). (Older installs: `Secrets.gs`, below — now optional.)
+- **Set once, by whoever installs the project** → the page address, pasted in **פעילות → כתובת דף הרישום (הדבקה)** ([§5](#5-publish-the-registration-page-web-app)). (Older installs: `Secrets.gs`, below — now optional.)
 - **Things the gabbai may change** → the **הגדרות** sheet, or more simply the gabbai tools page (**הגדרות** and **מיקום בית הכנסת**, [§8](#gabbai-tools-page)). The gabbai code is the exception: it is kept hidden, see [Gabbai code and login](#gabbai-code-and-login).
 
 **`Secrets.gs`** (optional, older installs; see [§12](#12-private-settings-secretsgs)):
@@ -188,7 +188,7 @@ Then upload it with `clasp push` (route B: just save the file).
 
 | Row | Column A (setting) | Column B |
 |---|---|---|
-| 2 | שם המניין | Shown at the top of the page and in the reports |
+| 2 | שם הפעילות | Shown at the top of the page and in the reports |
 | 3 | תחילת התקופה | First day of the lottery period. **Registration is closed before it** ([below](#before-and-after-the-period)). Empty = no such limit |
 | 4 | סוף התקופה | Last day of the period. **Registration closes after it** ([below](#before-and-after-the-period)). Empty = never closes |
 | 5 | אחוז נוכחות מינימלי להגרלה | `75` means 75% or more. **`0` = no lottery** (switched off) |
@@ -197,23 +197,23 @@ Then upload it with `clasp push` (route B: just save the file).
 | 10 | רדיוס מותר (מטרים) | Self-registration only within this distance; 40–60 is usually right |
 | 11 | סטיית GPS מותרת (מטרים) | How much GPS inaccuracy is forgiven beyond the radius. Empty = half the radius |
 | 12 | אחוז נוכחות מינימלי לדוח לרבי | Who is included in the report to the Rebbe, e.g. `25` = 25% or more of the minyan days (usually much lower than the lottery threshold). **`0` = no report** (switched off) |
-| 13 | ימי המניין | The weekdays the minyan meets, as Hebrew letters: `א ב ג ד ה ו` (Sunday–Friday, the default) or a range like `א-ה` (Sunday–Thursday). Only these days count toward the percentages, and only on them is registration open (also in gabbai mode and in the WhatsApp import). **Motzaei Shabbat** only when chosen: add `ש` (e.g. `א ב ג ד ה ו ש` or `א-ש`), or tick **מוצאי שבת** in the gabbai tools; it is recorded under Saturday's date and counts like any other day. Unreadable or empty = Sunday–Friday |
+| 13 | ימי הפעילות | The weekdays the minyan meets, as Hebrew letters: `א ב ג ד ה ו` (Sunday–Friday, the default) or a range like `א-ה` (Sunday–Thursday). Only these days count toward the percentages, and only on them is registration open (also in gabbai mode and in the WhatsApp import). **Motzaei Shabbat** only when chosen: add `ש` (e.g. `א ב ג ד ה ו ש` or `א-ש`), or tick **מוצאי שבת** in the gabbai tools; it is recorded under Saturday's date and counts like any other day. Unreadable or empty = Sunday–Friday |
 | 14–15 | שם הגבאי / טלפון הגבאי | Optional. Shown on the printable QR sign as the person to ask when someone can't register. Empty = the sign names only the developer. The phone is kept as text (`050-1234567`) |
-| 16 | חשבון Google של המניין | **Filled in by setup, read-only:** the Google account that owns the Sheet. Editing the cell brings a warning, and a change is put back at once. Information for whoever looks after the minyan; error alerts mention it too |
+| 16 | חשבון Google של הפעילות | **Filled in by setup, read-only:** the Google account that owns the Sheet. Editing the cell brings a warning, and a change is put back at once. Information for whoever looks after the minyan; error alerts mention it too |
 | 17 | פרס ההגרלה | Optional. Shown on the printable QR sign: "מבצע!!! הגרלה על …". Empty = "מבצע!!! הגרלה!". Kept as text (so `770$` stays as typed) |
 | 18 | מי נרשם | Who registers: `מבוגרים` (the default), `ילדים` or `מבוגרים וילדים`, chosen from a list. See [Children](#children). Empty or unclear = adults |
 | 19 | קישור לקבוצת הוואטסאפ | Optional. The invite link of a WhatsApp group (`https://chat.whatsapp.com/…`), for a join button after registering. Empty, or any other address = no button |
 
 - **Values go in column B.** Column C is only an explanation, and a value typed there is ignored.
 - **Days with no minyan.** Column **E**, one date per cell, for single dates with no registration (e.g. a holiday week). Yom Tov is [left out by itself](#shabbat-and-yom-tov). They don't count toward the percentage. Weekdays the minyan never meets go in row 13, not here.
-- **Switching the lottery or the report off.** A threshold of `0` switches it off. The tool stays in the gabbai tools (greyed out, marked **כבוי**) and in the מניין menu (marked "(כבוי)"); choosing it explains how to switch it on again. With the lottery off, the period summary lists attendance without ✓ marks.
-- **The gabbai code is not in this sheet.** A new installation gets a random 6-digit code; `setup` shows it once. Change it with **מניין → שינוי קוד גבאי**.
+- **Switching the lottery or the report off.** A threshold of `0` switches it off. The tool stays in the gabbai tools (greyed out, marked **כבוי**) and in the פעילות menu (marked "(כבוי)"); choosing it explains how to switch it on again. With the lottery off, the period summary lists attendance without ✓ marks.
+- **The gabbai code is not in this sheet.** A new installation gets a random 6-digit code; `setup` shows it once. Change it with **פעילות → שינוי קוד גבאי**.
 
 ---
 
 ## 7. Open the page and test it
 
-1. In the Sheet: **מניין → קישור לדף הרישום**. A window shows the full link (ending in `?k=…`), a QR code, and the gabbai code.
+1. In the Sheet: **פעילות → קישור לדף הרישום**. A window shows the full link (ending in `?k=…`), a QR code, and the gabbai code.
 2. **Make it available to the people who come:**
    - **Their own phones.** Print the QR code and put it up in the shul. People scan it with the phone's camera and may add the page to the home screen.
    - **A shul tablet, if there is one.** Open the link with `&device=kiosk` added at the end, and add it to the home screen ([below](#the-device-the-page-runs-on)).
@@ -280,21 +280,21 @@ The **הוראות** tab in the Sheet explains it in Hebrew. In short:
 - **Gabbai mode** ("מצב גבאי" at the bottom of the page, plus the code): register others, choose an earlier date, and register outside the self-registration hours. See [Gabbai code and login](#gabbai-code-and-login).
 - **Gabbai tools** (**"כלי גבאי"** in the gabbai bar, or the registration link with `&view=gabbai` added): the Sheet's tools in the browser, on a computer or a phone. See [Gabbai tools page](#gabbai-tools-page).
 
-The same tools are in the Sheet's **מניין** menu:
+The same tools are in the Sheet's **פעילות** menu:
 
-- **מניין → ייבוא רשימה מוואטסאפ.** Paste the lists from WhatsApp; a date line such as `19/10` or `ח׳ חשוון` starts each day. Check the dates, then confirm the names in the review screen.
+- **פעילות → ייבוא רשימה מוואטסאפ.** Paste the lists from WhatsApp; a date line such as `19/10` or `ח׳ חשוון` starts each day. Check the dates, then confirm the names in the review screen.
   - A list sent on Shabbat or Motzaei Shabbat with no date of its own is dated Friday. If Motzaei Shabbat is one of the minyan's days it gets Saturday's date instead. Either way a note asks you to check the date.
-- **מניין → רישומים לבדיקה.** Entries the system wasn't sure about. Pick the right person, confirm or add the phone, and save.
-- **מניין → דוח שבועי / דוח סופי לתקופה.** Each report opens as a new tab, together with a text to paste into WhatsApp: everyone who came, with days out of the minyan days (e.g. `משה כהן — 17/20`). In the period summary, ✓ marks those in the lottery, and the top line says how many days that takes.
-- **מניין → דוח לרבי.** The names of everyone at or above the report threshold (default 25%), by surname, as text for WhatsApp. No new tab. (The exact contents and sending it by e-mail are still to come.)
-- **מניין → הגרלה.** Draws one winner among those at or above the threshold, and logs the draw in the **הגרלות** tab.
-- **מניין → איתור כפילויות** finds people entered twice. Tick "למזג?" next to the real duplicates, then use **מיזוג הכפילויות המסומנות**.
+- **פעילות → רישומים לבדיקה.** Entries the system wasn't sure about. Pick the right person, confirm or add the phone, and save.
+- **פעילות → דוח שבועי / דוח סופי לתקופה.** Each report opens as a new tab, together with a text to paste into WhatsApp: everyone who came, with days out of the minyan days (e.g. `משה כהן — 17/20`). In the period summary, ✓ marks those in the lottery, and the top line says how many days that takes.
+- **פעילות → דוח לרבי.** The names of everyone at or above the report threshold (default 25%), by surname, as text for WhatsApp. No new tab. (The exact contents and sending it by e-mail are still to come.)
+- **פעילות → הגרלה.** Draws one winner among those at or above the threshold, and logs the draw in the **הגרלות** tab.
+- **פעילות → איתור כפילויות** finds people entered twice. Tick "למזג?" next to the real duplicates, then use **מיזוג הכפילויות המסומנות**.
 
-**The נוכחות sheet** has one row per person per day. Its last column, **תאריך עברי**, shows the Hebrew date (e.g. `ח׳ חשוון תשפ״ז`). It is written automatically, for information only: reports and percentages use the date in column A. In a Sheet from before this column existed, new rows get the Hebrew date right after the update; **מניין → הגדרה ראשונית** adds the heading and fills the older rows.
+**The נוכחות sheet** has one row per person per day. Its last column, **תאריך עברי**, shows the Hebrew date (e.g. `ח׳ חשוון תשפ״ז`). It is written automatically, for information only: reports and percentages use the date in column A. In a Sheet from before this column existed, new rows get the Hebrew date right after the update; **פעילות → הגדרה ראשונית** adds the heading and fills the older rows.
 
 ### Shabbat and Yom Tov
 
-- **Closed on Shabbat and Yom Tov:** the registration page, gabbai login and the gabbai tools close on the eve at candle lighting and open when Shabbat or Yom Tov ends. The page says "שבת שלום", "חג שמח" etc. The server refuses too, so a page left open doesn't help. (The Sheet and its **מניין** menu are not blocked.)
+- **Closed on Shabbat and Yom Tov:** the registration page, gabbai login and the gabbai tools close on the eve at candle lighting and open when Shabbat or Yom Tov ends. The page says "שבת שלום", "חג שמח" etc. The server refuses too, so a page left open doesn't help. (The Sheet and its **פעילות** menu are not blocked.)
 - **Motzaei Shabbat,** when it is one of the minyan's days: registration is open from the end of Shabbat until midnight, whatever the registration hours are, and the page says beforehand when it opens. After midnight the gabbai can still add people, choosing Saturday's date.
 - **Yom Tov** as in Israel, one day each: Rosh Hashana (two days), Yom Kippur, the first day of Sukkot, Simchat Torah, the first and seventh days of Pesach, Shavuot. Next to Shabbat they make one long closure.
   - Yom Tov **is never a minyan day**: it doesn't count in the percentages and can't be registered, also by the gabbai. No need to list it in column E. The same goes for a Shabbat that Yom Tov follows, which has no Motzaei Shabbat.
@@ -315,10 +315,10 @@ The same tools are in the Sheet's **מניין** menu:
 
 For an activity where children are counted. **In progress:** the settings, the tabs and the list are ready; registering children on the page comes in the next steps, so for now the registration page still registers adults only, whatever is chosen here. The whole design: [docs/superpowers/specs](docs/superpowers/specs/2026-12-31-children-registration-design.md).
 
-- **Switch it on.** Gabbai tools → **הגדרות** → **מי נרשם**, or the same row in the הגדרות sheet and then **מניין → הגדרה ראשונית**. This adds three tabs, separate from the adults': **ילדים** (the list), **נוכחות ילדים** and **ילדים לבדיקה**. Switching back to adults leaves the tabs and their contents in place.
+- **Switch it on.** Gabbai tools → **הגדרות** → **מי נרשם**, or the same row in the הגדרות sheet and then **פעילות → הגדרה ראשונית**. This adds three tabs, separate from the adults': **ילדים** (the list), **נוכחות ילדים** and **ילדים לבדיקה**. Switching back to adults leaves the tabs and their contents in place.
 - **Bring in an existing list.**
   1. Copy the surname, child and parent columns, without the headings, and paste them into columns B–D of **ילדים**, under the heading row.
-  2. Run **מניין → סידור רשימת הילדים** (in the menu only where children register; reload the Sheet if it's missing).
+  2. Run **פעילות → סידור רשימת הילדים** (in the menu only where children register; reload the Sheet if it's missing).
   3. It tidies spaces and gives each child an ID (`C001` …). It asks before deleting duplicate rows (same surname, child and parent), and never deletes a row already in use.
   4. It counts the rows without a child's name (a blank or `?`; these never get an ID), and the children without a parent or a surname. Fill them in and run it again; it is safe to repeat.
 - **Don't fill in or change the ID column.** Your own columns can go to the right of **הערות**.
@@ -329,21 +329,21 @@ A web page with the gabbai's work, for when the Sheet isn't at hand. It needs th
 
 - **How to open it.**
   - From the registration page: log in to gabbai mode, then tap **"כלי גבאי"** in the gabbai bar. The login carries over in the same browser tab.
-  - Directly: the registration link with `&view=gabbai` at the end. **מניין → קישור לדף הרישום** and the page's own "קישור ו-QR" screen show it; bookmark it on your phone.
+  - Directly: the registration link with `&view=gabbai` at the end. **פעילות → קישור לדף הרישום** and the page's own "קישור ו-QR" screen show it; bookmark it on your phone.
 - **What's on it:**
   - **רישומים לבדיקה** and **ייבוא מוואטסאפ** — the same screens as in the Sheet. On a phone the import works too; a long list is easier on a computer.
   - **דוח שבועי** (choose the last day) and **סיכום התקופה** — the report tab is written in the Sheet, and the page shows the WhatsApp text with **העתקה** and **שליחה בוואטסאפ**.
   - **דוח לרבי** — the name list for the report to the Rebbe, with **העתקה** and **שליחה בוואטסאפ**. Its threshold is set on the **הגדרות** screen.
   - **הגרלה** — shows who takes part, warns about entries still waiting for review and about an earlier draw, and asks for a second tap before drawing. The draw is logged in **הגרלות**.
   - **נוכחות לפי אדם** — one person's attendance on a monthly calendar.
-    - Type part of a name and choose the person. The calendar shows the period, month by month, with the Hebrew dates, a ✓ on each day of attendance, and the total ("17 מתוך 20 ימי מניין").
+    - Type part of a name and choose the person. The calendar shows the period, month by month, with the Hebrew dates, a ✓ on each day of attendance, and the total ("17 מתוך 20 ימי פעילות").
     - Tap a past day to tick or untick it, then **שמירה**. Nothing changes before that; leaving with unsaved changes asks for a second tap.
     - Only past minyan days within the period can be changed. Days without a minyan are grey; today is registered on the registration page.
     - A ticked day is a normal row in נוכחות (source `גבאי`, "סומן בלוח הנוכחות"). Unticking **deletes** that day's row; ticking it again doesn't bring back who registered it and when.
   - **כפילויות** — pairs that look like one person. Tick "למזג" and choose which record to keep (the one with more days is preselected); attendance moves to it.
   - **קישור ו-QR** — the registration link with a QR code, copy and share, and **דף QR להדפסה (PDF)**: an A4 sign to print and hang in the shul, or to send.
     - **On the sign**, top to bottom:
-      - בס"ד at the top right, and the minyan's name (or "רישום למניין") in large print.
+      - בס"ד at the top right, and the minyan's name (or "רישום לפעילות") in large print.
       - The lottery: "מבצע!!! הגרלה על …" (the prize from **הגדרות**) and who takes part (the lottery threshold). Left out when the lottery is off (0%).
       - Who is mentioned in the report to the Rebbe (its threshold). Left out when the report is off (0%).
       - The period as Hebrew dates ("מט״ו בחשוון תשפ״ז עד …").
@@ -362,8 +362,8 @@ A web page with the gabbai's work, for when the Sheet isn't at hand. It needs th
 ### Gabbai code and login
 
 - **One code for everything in gabbai mode.** Use at least 6 characters. Letters and digits are fine; spaces are not.
-- **Where it is kept:** hidden, in the script's properties — not in the Sheet (anyone who can open the Sheet would see it) and not in git. **מניין → קישור לדף הרישום** shows it to the Sheet's owner.
-- **Changing it.** The gabbai can change it on the gabbai tools page (**שינוי קוד גבאי**), which asks for the current code again, or the owner via **מניין → שינוי קוד גבאי** in the Sheet. A change logs everyone out of gabbai mode.
+- **Where it is kept:** hidden, in the script's properties — not in the Sheet (anyone who can open the Sheet would see it) and not in git. **פעילות → קישור לדף הרישום** shows it to the Sheet's owner.
+- **Changing it.** The gabbai can change it on the gabbai tools page (**שינוי קוד גבאי**), which asks for the current code again, or the owner via **פעילות → שינוי קוד גבאי** in the Sheet. A change logs everyone out of gabbai mode.
 - **Logging in and out.** Logging in gives the browser a session for 30 minutes after the last activity; the code itself is never kept in the browser. **"יציאה"** logs out at once. After 30 minutes without activity the page leaves gabbai mode by itself.
 - **Wrong codes.** 3 wrong codes in a row lock gabbai login for **60 seconds**, for every device. This is a brake on guessing, since anyone with the page link could try.
 - **Weak code warning.** A code shorter than 6 characters still works, but after logging in the page suggests changing it.
@@ -392,7 +392,7 @@ Both run `clasp push -f`, then `clasp update-deployment <deploymentId>`. `deploy
 
 Don't create a new deployment for an update: it gets a new address.
 
-**After an update that changes the settings layout, run `setup` once** (**מניין → הגדרה ראשונית**). It is safe to run any time: it puts the הגדרות sheet in the current layout and keeps every value. Coming from a version that kept settings in `Secrets.gs`, it also moves them:
+**After an update that changes the settings layout, run `setup` once** (**פעילות → הגדרה ראשונית**). It is safe to run any time: it puts the הגדרות sheet in the current layout and keeps every value. Coming from a version that kept settings in `Secrets.gs`, it also moves them:
 
 - the gabbai code → hidden in the script's properties (the code itself doesn't change);
 - the shul's location and radius → the sheet (your measurement on the tools page, else `shulLat`/`shulLng`/`shulRadius`);
@@ -411,14 +411,15 @@ Its closing message lists what moved. After that, `gabbaiPin`, `lotteryThreshold
 | `clasp push`: "A file with this name already exists … Admin" | Two files with the same name ignoring extension (e.g. an old `Admin.html` next to `Admin.gs`). Delete the old file and push again. |
 | `clasp push`: "User has not enabled the Apps Script API" | Turn it on at <https://script.google.com/home/usersettings>, wait a minute, retry. |
 | setup() "Exceeded maximum execution time" | The "ההגדרה הושלמה" popup in the Sheet tab wasn't clicked. Run it again and click OK in the Sheet. |
-| No **מניין** menu | Reload the Sheet. If it's still missing, setup() hasn't run successfully ([§4](#4-run-setup-and-grant-permissions)). |
+| No **פעילות** menu | Reload the Sheet. If it's still missing, setup() hasn't run successfully ([§4](#4-run-setup-and-grant-permissions)). |
+| The הגדרות sheet still says "שם המניין", "ימי המניין" | The Sheet was set up before the wording changed to "פעילות". Everything works as it is; **פעילות → הגדרה ראשונית** updates the labels and explanations and keeps the values. The menu's name changes by itself when the Sheet is reloaded. |
 | "חיבור דף הרישום" asks for an address | No web-app address is known yet. Paste the Web app URL from the deployment ([§5](#5-publish-the-registration-page-web-app)). |
-| The link opens "Sorry, unable to open the file at this time" (Drive) | A wrong address. **מניין → כתובת דף הרישום (הדבקה)** → paste the Web app URL from **Deploy / פריסה → Manage deployments / ניהול פריסות**. |
-| Page says "הקישור אינו תקין" | You opened the bare `/exec` address. Use the full link from **מניין → קישור לדף הרישום**. |
+| The link opens "Sorry, unable to open the file at this time" (Drive) | A wrong address. **פעילות → כתובת דף הרישום (הדבקה)** → paste the Web app URL from **Deploy / פריסה → Manage deployments / ניהול פריסות**. |
+| Page says "הקישור אינו תקין" | You opened the bare `/exec` address. Use the full link from **פעילות → קישור לדף הרישום**. |
 | Google page: "Sorry, unable to open the file at this time / מצטערים, לא ניתן לפתוח את הקובץ כרגע" | The address doesn't belong to an *active* deployment (an old or archived one, or a typo), or several Google accounts are signed in. Check **Deploy → Manage deployments** and compare the deployment ID with yours. Try a private window. In the editor, **Executions / ביצועים** shows a `doGet` row for every request that actually reached the script. |
-| A registration shows "הרישום התקבל ויאושר על ידי הגבאי" | The system wasn't sure who it was, or the person sent it for approval from outside the shul. The entry waits in **מניין → רישומים לבדיקה**; its note says why. |
+| A registration shows "הרישום התקבל ויאושר על ידי הגבאי" | The system wasn't sure who it was, or the person sent it for approval from outside the shul. The entry waits in **פעילות → רישומים לבדיקה**; its note says why. |
 | The page says "הרישום הסתיים" | The period is over ([before and after the period](#before-and-after-the-period)). For a new period, set its dates in the gabbai tools → **הגדרות**. |
-| "קוד שגוי 3 פעמים — הכניסה נעולה ל-60 שניות" | Wait a minute and type the code carefully; it is case-sensitive. If the code is lost, the Sheet's owner can set a new one: **מניין → שינוי קוד גבאי**. |
+| "קוד שגוי 3 פעמים — הכניסה נעולה ל-60 שניות" | Wait a minute and type the code carefully; it is case-sensitive. If the code is lost, the Sheet's owner can set a new one: **פעילות → שינוי קוד גבאי**. |
 | "ההתחברות למצב גבאי הסתיימה" | The session ended: 30 minutes without activity, or the code was changed. Log in again. |
 | The page stays on "טוען…", or shows a red bar "תקלה בדף" | The browser code failed. The red bar has the error message. If Executions shows `doGet` but no `kioskInit`, it's the browser side: open the page on a computer, press F12 → Console, and look for the error. |
 | A computer shows "רישום עצמי — מטלפון נייד או מטאבלט" | By design: self-registration is for phones and tablets. On a computer use **מצב גבאי**. |
@@ -449,7 +450,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 
 | File | What it holds |
 |---|---|
-| `Setup.gs` | The מניין menu, `setup()` (first-time setup, and moving settings after an update), the הוראות (help) sheet |
+| `Setup.gs` | The פעילות menu, `setup()` (first-time setup, and moving settings after an update), the הוראות (help) sheet |
 | `Config.gs` | Sheet names, column layouts, settings labels, matching thresholds |
 | `Kiosk.gs` | Server side of the registration page (`doGet`, `kiosk*`); `doGet` also serves the gabbai tools page |
 | `Gabbai.gs` | Server side of the gabbai tools page (`gabbai*`, each needs a gabbai session), including the settings screen |
@@ -467,6 +468,7 @@ Private, git-ignored, only on your computer: `.clasp.json` (your Script ID), `sr
 | `PersonDays.gs` | One person's attendance calendar on the gabbai tools page: reading the days, adding and removing them |
 | `Children.gs` | Who registers (adults / children / both), the WhatsApp link, the children's tabs, arranging a pasted list of children |
 | `Duplicates.gs` | Finding and merging duplicate people (shared by the Sheet menu and the tools page) |
+| `Wording.gs` | "פעילות" instead of "מניין": the older labels and phrases that are still read in existing Sheets, and how `setup` rewrites them |
 | `Utils.gs` | Dates, settings, keys, private-settings loader, small helpers |
 | `Account.gs` | The read-only row with the minyan's Google account (filled in by setup, put back if edited) |
 | `Poster.gs` | The QR sign's data besides the link: the prize, both thresholds, the period as Hebrew dates (`hebDateLong_`) |
@@ -514,7 +516,7 @@ Apps Script cannot serve a `.js` file to the browser: a page is one HTML documen
 - **Not needed any more.** A minyan's page address and link key live in its Sheet's hidden storage (pasted address, generated key), so new installs and copies have no `Secrets.gs`. An existing one is retired as in [§15](#retiring-secretsgs-the-original-minyan). The rest of this section is for installs that still have it.
 - **Where they live.** Private values live in `Secrets.gs`. It is in `.gitignore`, so it never reaches git, but `clasp push` uploads it and the script reads it at run time.
 - **What it holds.** Only values set once: the owner account, the web-app deployment ID (the single source of the page address) and, optionally, a fixed link key. What the gabbai may change is in the הגדרות sheet; the gabbai code is in the script's properties.
-- **Every value is optional.** An empty `deploymentId` falls back to the address pasted in **מניין → כתובת דף הרישום (הדבקה)**; an empty `kioskKey` to an automatically generated key.
+- **Every value is optional.** An empty `deploymentId` falls back to the address pasted in **פעילות → כתובת דף הרישום (הדבקה)**; an empty `kioskKey` to an automatically generated key.
 - **Other private files.** `.clasp.json` (your Script ID) and `minyanim.json` (every minyan's Script ID and full registration link) are also git-ignored.
 - **No passwords.** None are stored anywhere in the project. `clasp login` keeps its token in your user folder (`~/.clasprc.json`), outside the repo.
 
@@ -563,7 +565,7 @@ Each minyan gets **its own copy** of the Sheet, in **its own Google account**: i
 
 - **Every minyan's Sheet**, this folder's own minyan included, and the template are shared with it as **Editor / עורך**. Sharing the Sheet shares its script.
 - **Publishing a new version of a page makes the page run as the account that published it.** After the first update, every minyan's page runs as the maintainer account. That account has edit access to each Sheet, so the pages keep working, and each Sheet still belongs to its minyan.
-- **Once per minyan, before its first update,** open its Sheet signed in as the maintainer account, choose **מניין → קישור לדף הרישום** and allow the permissions. Without this the page would answer "Authorization is required". Do the same after an update that needs new permissions (for example, sending email).
+- **Once per minyan, before its first update,** open its Sheet signed in as the maintainer account, choose **פעילות → קישור לדף הרישום** and allow the permissions. Without this the page would answer "Authorization is required". Do the same after an update that needs new permissions (for example, sending email).
 - **To switch clasp to the maintainer account:** run `clasp logout`, then `clasp login`, and sign in as that account. It must have the Apps Script API on: <https://script.google.com/home/usersettings>. `clasp` keeps one login at a time, so `deploy.cmd` then also runs as the maintainer.
 
 ### The list of minyanim
@@ -578,8 +580,8 @@ Each minyan gets **its own copy** of the Sheet, in **its own Google account**: i
 ```
 
 - **Script ID:** that Sheet → **Extensions / תוספים → Apps Script → Project Settings ⚙ / הגדרות הפרויקט → Script ID**.
-- **Registration link:** that Sheet → **מניין → קישור לדף הרישום → העתקה** (it ends with `?k=…`). Leave it empty for the template.
-- **Google account:** the address in that Sheet's הגדרות → **חשבון Google של המניין**. `-List` shows the accounts, or which ones are missing.
+- **Registration link:** that Sheet → **פעילות → קישור לדף הרישום → העתקה** (it ends with `?k=…`). Leave it empty for the template.
+- **Google account:** the address in that Sheet's הגדרות → **חשבון Google של הפעילות**. `-List` shows the accounts, or which ones are missing.
 - **This folder's own minyan:** Enter at the Script ID takes it from `.clasp.json`; while `Secrets.gs` exists, Enter at the link takes it from there.
 - **`Secrets.gs` goes only to this folder's own minyan** (the Script ID in `.clasp.json`), and only while the file exists. No copy ever gets it.
 - **An older `.clasp-template.json`** (from the first `template.cmd`) is moved into the list as `template` automatically.
@@ -595,15 +597,15 @@ Each minyan gets **its own copy** of the Sheet, in **its own Google account**: i
 Or double-click **`deploy\deploy-all.cmd`** (output in `deploy\deploy-all-last.log`), or **`deploy\template.cmd`** for the template only.
 
 - **Per minyan,** it uploads the code from a temporary folder (`clasp push -f`), then publishes a new version of the **same** page (`clasp update-deployment`), so the address and the printed QR codes stay valid.
-- **Then it opens the registration link, with its key**, as a worshipper would, and reads the page's title. "רישום נוכחות במניין" means all is well ("the registration link opens the page"). "הקישור אינו תקין" means the key no longer opens it. Anything else is one of Google's pages, usually missing permissions right after a first update; it prints a **Check:** line with the HTTP code and the title it found.
+- **Then it opens the registration link, with its key**, as a worshipper would, and reads the page's title. "רישום נוכחות" means all is well ("the registration link opens the page"). "הקישור אינו תקין" means the key no longer opens it. Anything else is one of Google's pages, usually missing permissions right after a first update; it prints a **Check:** line with the HTTP code and the title it found.
 - **One failure doesn't stop the others.** The summary lists what failed; the usual cause is a Sheet not shared with the maintainer account.
-- **After a settings-layout change,** each minyan's gabbai (or the maintainer) runs **מניין → הגדרה ראשונית** once.
+- **After a settings-layout change,** each minyan's gabbai (or the maintainer) runs **פעילות → הגדרה ראשונית** once.
 
 ### Making the template (once)
 
 The template belongs in the **maintainer's own account**, not in one of the minyanim's.
 
-1. Signed in as the maintainer: a new blank Sheet, e.g. `מניין — תבנית (לא לגעת)`. Don't run `setup` in it and don't deploy it: a copy starts from nothing.
+1. Signed in as the maintainer: a new blank Sheet, e.g. `פעילות — תבנית (לא לגעת)`. Don't run `setup` in it and don't deploy it: a copy starts from nothing.
 2. **Extensions / תוספים → Apps Script → Project Settings ⚙ / הגדרות הפרויקט → Script ID**: copy it.
 3. `.\deploy\deploy-all.ps1 -Add` → any short name (e.g. `template`), its Script ID, **Enter** at the link (no page), the maintainer's address as its account. Then double-click `deploy\template.cmd`; it updates every entry without a page (`deploy-all.ps1 -Templates`), whatever its name.
 4. Sheet → **Share / שיתוף → General access: Anyone with the link, Viewer**. Copy the link and change its end from `/edit…` to **`/copy`**. That link opens Google's "Make a copy" page; the copy includes the script.
@@ -617,18 +619,18 @@ The template belongs in the **maintainer's own account**, not in one of the miny
 **At the new minyan**, signed in as its own Google account, following **[`docs/INSTALL-he.md`](docs/INSTALL-he.md)** (Hebrew, one page):
 
 1. The template's `/copy` link → **יצירת עותק**.
-2. **מניין → הגדרה ראשונית** → allow. The copy gets its own link key and gabbai code (shown once), and its account row is filled in.
+2. **פעילות → הגדרה ראשונית** → allow. The copy gets its own link key and gabbai code (shown once), and its account row is filled in.
 3. **Extensions / תוספים → Apps Script → Deploy / פריסה → New deployment / פריסה חדשה → Web app** (Me / Anyone), then copy its address.
-4. **מניין → כתובת דף הרישום (הדבקה)** → paste.
+4. **פעילות → כתובת דף הרישום (הדבקה)** → paste.
 5. On the tools page: settings, the shul's location, the QR sign.
 6. Share the Sheet with the maintainer account as **Editor**.
 
 **Then the maintainer:**
 
-1. Open the new Sheet as the maintainer → **מניין → הגדרה ראשונית** → allow. This must come before step 3: after `deploy-all` the page runs as the maintainer.
-2. `.\deploy\deploy-all.ps1 -Add` → a short name, its Script ID, its registration link (**מניין → קישור לדף הרישום → העתקה**), its account.
+1. Open the new Sheet as the maintainer → **פעילות → הגדרה ראשונית** → allow. This must come before step 3: after `deploy-all` the page runs as the maintainer.
+2. `.\deploy\deploy-all.ps1 -Add` → a short name, its Script ID, its registration link (**פעילות → קישור לדף הרישום → העתקה**), its account.
 3. `.\deploy\deploy-all.ps1 "add <name>" -Only <name>` → "the registration link opens the page". This also switches its error alerts on.
-4. In its Sheet: **מניין → שליחת התראת בדיקה למפתח** → the email arrives.
+4. In its Sheet: **פעילות → שליחת התראת בדיקה למפתח** → the email arrives.
 
 From then on `deploy-all.cmd` updates it with the others.
 
@@ -644,7 +646,7 @@ From then on `deploy-all.cmd` updates it with the others.
 The minyan installed first keeps its page address and link key in `Secrets.gs`. Moving them into its Sheet makes it like every other minyan, without changing its link or the printed QR codes:
 
 1. **Update it with `Secrets.gs` still in place:** `deploy.cmd` (or `deploy-all.cmd`).
-2. **In its Sheet: מניין → הגדרה ראשונית.** The closing message says the link (address and key) is now kept in the Sheet's hidden storage too. Check that **מניין → קישור לדף הרישום** shows the same link as before.
+2. **In its Sheet: פעילות → הגדרה ראשונית.** The closing message says the link (address and key) is now kept in the Sheet's hidden storage too. Check that **פעילות → קישור לדף הרישום** shows the same link as before.
 3. **Put the link in the list:** `.\deploy\deploy-all.ps1 -Remove <name>`, then `.\deploy\deploy-all.ps1 -Add` with the same name, Enter at the Script ID, and the link from step 2.
 4. **Move `src\Secrets.gs` out of the project folder** to a safe place outside the repo (keep it until step 5 has passed).
 5. **Update again** (`deploy-all.cmd`). The upload now replaces the script's files without `Secrets.gs`, and the check opens the page with the key from the list. "the registration link opens the page" → done; `Secrets.gs` may be deleted. A **Check: THE REGISTRATION LINK NO LONGER WORKS** → put `Secrets.gs` back, update, and run step 2 again.
@@ -663,9 +665,9 @@ When something goes wrong in any minyan, the maintainer gets an **email**. The G
 - **What isn't:** the app's own messages to its users (all in Hebrew: a wrong code, closed hours, a wrong date). The same error from the same place is sent at most once an hour.
 - **Which minyan:** every subject starts with the minyan's short name from `minyanim.json`, then its own name from הגדרות, e.g. "⚠ steinbach · מניין שחרית" or "בדיקה יומית · mincha · …". Every email ends with **חשבון:** followed by the minyan's Google account (its read-only הגדרות row) and a link to its Sheet. So two minyanim with the same name are still told apart.
 - **No registrants' data:** no names, phones or places of the people who register; long numbers in an error text are masked.
-- **To test:** **מניין → שליחת התראת בדיקה למפתח** sends one email, or says that alerts aren't on in this Sheet yet. If sending fails, it shows Google's reason.
+- **To test:** **פעילות → שליחת התראת בדיקה למפתח** sends one email, or says that alerts aren't on in this Sheet yet. If sending fails, it shows Google's reason.
 
-**The daily check** (about 22:00; a time trigger that **מניין → הגדרה ראשונית** sets up) sends one email only when something is wrong:
+**The daily check** (about 22:00; a time trigger that **פעילות → הגדרה ראשונית** sets up) sends one email only when something is wrong:
 
 - no page address;
 - the period ends in 7 days or tomorrow, or ended in the last 3 days;
@@ -680,9 +682,9 @@ If the gabbai also runs setup from his account, there are two triggers, but the 
 - **How each minyan gets it:** `deploy-all` writes it, with the minyan's short name, into each minyan's upload as `Maintainer.gs`, never into the template. A copy only gets it after the maintainer adds it to `minyanim.json`.
   - A minyan updated any other way (a plain `clasp push`, `deploy.sh`) loses `Maintainer.gs` and stops sending until the next `deploy-all`.
   - Without an address, `deploy-all` says "error alerts are off" and nothing is sent.
-- **Who sends it:** the emails are sent by the account the code runs as. For the pages, after `deploy-all` that's the maintainer account, so they arrive from yourself. A Gmail filter on the sender name "מניין — התראות" with its own label and notifications makes them stand out. Google allows about 100 emails a day per account, far more than the once-an-hour limit can produce.
+- **Who sends it:** the emails are sent by the account the code runs as. For the pages, after `deploy-all` that's the maintainer account, so they arrive from yourself. A Gmail filter on the sender name "פעילות — התראות" with its own label and notifications makes them stand out (in versions before the change of wording the sender name was "מניין — התראות": update an existing filter). Google allows about 100 emails a day per account, far more than the once-an-hour limit can produce.
 
 **Permissions:** this needs two more Google permissions: sending email and running on a schedule (the daily check). After the update that brings them:
 
 1. Open each minyan's Sheet as the maintainer account.
-2. Run **מניין → הגדרה ראשונית** and allow. That also sets up the daily check.
+2. Run **פעילות → הגדרה ראשונית** and allow. That also sets up the daily check.

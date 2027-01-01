@@ -5,7 +5,7 @@
 //  The cell has "warning" protection, not a lock, so setup() run from any account can still rewrite the sheet.
 // ======================================================================================
 
-const ACCOUNT_LOCK = 'חשבון Google של המניין — נרשם אוטומטית';
+const ACCOUNT_LOCK = 'חשבון Google של הפעילות — נרשם אוטומטית';
 
 /** The owner's address, or '' (a shared drive has no owner). */
 function ownerAccount_(ss) {
@@ -23,7 +23,7 @@ function recordAccount_(ss) {
     const sh = sheet_(ss, SH.SETTINGS);
     const row = accountRow_(sh);
     if (!row) return '';
-    sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(p => { if (p.getDescription() === ACCOUNT_LOCK) p.remove(); });
+    sh.getProtections(SpreadsheetApp.ProtectionType.RANGE).forEach(p => { if (newWording_(p.getDescription()) === ACCOUNT_LOCK) p.remove(); });
     const cell = sh.getRange(row, 2);
     cell.protect().setDescription(ACCOUNT_LOCK).setWarningOnly(true);
     cell.setBackground('#eeeeee');
@@ -32,7 +32,7 @@ function recordAccount_(ss) {
 }
 
 function accountRow_(sh) {
-  const labels = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues().map(r => String(r[0]).trim());
+  const labels = sh.getRange(1, 1, Math.max(sh.getLastRow(), 1), 1).getValues().map(r => settingLabel_(r[0]));
   return labels.indexOf(SET.ACCOUNT) + 1;
 }
 

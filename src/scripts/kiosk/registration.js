@@ -36,7 +36,7 @@ function refreshClosed() {
   } else if (!S.session) {
     if (i.ended) why = 'הרישום הסתיים<small>תקופת הרישום הסתיימה ב-' + i.ended + '</small>';
     else if (i.opens) why = 'הרישום עוד לא נפתח<small>הרישום ייפתח ב-' + i.opens + '</small>';
-    else if (i.minyanDay === false) why = 'היום אין מניין<small>המניין מתקיים בימים ' + daysLabel_(i.days) + '</small>';
+    else if (i.minyanDay === false) why = 'היום אין פעילות<small>הפעילות מתקיימת בימים ' + daysLabel_(i.days) + '</small>';
     else if (i.noMinyan) why = 'היום אין רישום';
     else if (!i.open) why = 'הרישום סגור כעת<small>הרישום פתוח בין השעות ' + fmtHour_(i.from) + ' ל-' + fmtHour_(i.to) + '</small>';
     else if (DEVICE === 'desktop') why = 'רישום עצמי — מטלפון נייד או מטאבלט<small>במחשב אפשר לרשום רק במצב גבאי</small>';

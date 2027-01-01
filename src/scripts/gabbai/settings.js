@@ -60,14 +60,14 @@ function saveSettings() {
             gabbaiName: $('setGName').value.trim(), gabbaiPhone: $('setGPhone').value.trim(), prize: $('setPrize').value.trim(),
             who: $('setWho').value, waGroup: $('setWaGroup').value.trim() };
   if (d.gabbaiPhone && !validPhone_(normPhone(d.gabbaiPhone))) return flash('settingsNote', 'err', 'טלפון הגבאי אינו תקין');
-  if (!d.days.length) return flash('settingsNote', 'err', 'יש לבחור לפחות יום מניין אחד');
+  if (!d.days.length) return flash('settingsNote', 'err', 'יש לבחור לפחות יום פעילות אחד');
   if (d.from >= d.to) return flash('settingsNote', 'err', '"משעה" צריכה להיות לפני "עד שעה"');
   if (d.start && d.end && d.start > d.end) return flash('settingsNote', 'err', 'תחילת התקופה אחרי סופה');
   wait('setSave');
   call('SaveSettings', [d], function (g) {
     unwait(); renderSettings(g);
     if (S.info) { S.info.name = g.name; $('sub').textContent = g.name; S.info.at = 0; S.info.lotteryOn = g.threshold > 0; S.info.rebbeOn = g.rebbe > 0; }
-    flash('settingsNote', 'ok', 'ההגדרות נשמרו. ימי מניין: ' + daysLabel_(g.days) + '. רישום עצמי מ-' + fmtHour_(g.from) + ' עד ' + fmtHour_(g.to) + '.' +
+    flash('settingsNote', 'ok', 'ההגדרות נשמרו. ימי פעילות: ' + daysLabel_(g.days) + '. רישום עצמי מ-' + fmtHour_(g.from) + ' עד ' + fmtHour_(g.to) + '.' +
           (g.threshold > 0 ? '' : ' ההגרלה כבויה.') + (g.rebbe > 0 ? '' : ' הדוח לרבי כבוי.'));
   });
 }

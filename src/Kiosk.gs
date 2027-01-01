@@ -26,7 +26,7 @@ function doGet_(e) {                       // doGet itself is in Notify.gs: it r
   html = html.replace('__DEBUG__', () => debug ? String(Date.now() - t0) : '');
   return HtmlService.createHtmlOutput(html)
     // deploy-all.ps1 opens each page with its key and looks for this title: keep the bad-link title distinct.
-    .setTitle(!ok ? 'הקישור אינו תקין' : tools ? 'כלי גבאי — מניין' : 'רישום נוכחות במניין')
+    .setTitle(!ok ? 'הקישור אינו תקין' : tools ? 'כלי גבאי' : 'רישום נוכחות')
     .addMetaTag('viewport', 'width=device-width, initial-scale=1');
 }
 
@@ -87,9 +87,9 @@ function kioskSubmit_(key, d) {
     if (ended) return fail('תקופת הרישום הסתיימה ב-' + ended + (gabbai ? '. תקופה חדשה: כלי גבאי ← הגדרות' : ''));
     const opens = periodNotStarted_(s, date);
     if (opens) return fail(gabbai ? 'התאריך לפני תחילת התקופה (' + opens + '). שינוי התקופה: כלי גבאי ← הגדרות' : 'הרישום ייפתח ב-' + opens);
-    if (s.days.indexOf(dow_(date)) < 0) return fail((date === today ? 'היום' : 'ביום זה') + ' אין מניין. המניין מתקיים בימים ' + daysLabel_(s.days));
+    if (s.days.indexOf(dow_(date)) < 0) return fail((date === today ? 'היום' : 'ביום זה') + ' אין פעילות. הפעילות מתקיימת בימים ' + daysLabel_(s.days));
     if (lostToYomTov_(date)) return fail('אין רישום ביום טוב');
-    if (ctx.excluded.has(date)) return fail('תאריך זה מסומן כיום ללא מניין');
+    if (ctx.excluded.has(date)) return fail('תאריך זה מסומן כיום ללא פעילות');
     if (!gabbai && !selfOpen_(s, ctx.tz)) return fail('הרישום פתוח בין השעות ' + fmtHour_(s.from) + ' ל-' + fmtHour_(s.to));
 
     // Self-registration only from a phone or a tablet; a computer is for gabbai mode.

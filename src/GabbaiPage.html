@@ -119,7 +119,7 @@ window.onerror = function (msg, src, line) {
     <button class="tile" type="button" data-go="dups">כפילויות<small>אנשים שנרשמו פעמיים</small></button>
     <button class="tile" type="button" data-go="link">קישור ו-QR<small>הקישור לדף הרישום</small></button>
     <button class="tile" type="button" data-go="shul">מיקום בית הכנסת<small>מרכז, רדיוס ובדיקת מרחק</small></button>
-    <button class="tile" type="button" data-go="settings">הגדרות<small>שם, שעות רישום, תקופה, אחוז, ימים ללא מניין</small></button>
+    <button class="tile" type="button" data-go="settings">הגדרות<small>שם, שעות רישום, תקופה, אחוז, ימים ללא פעילות</small></button>
     <button class="tile" type="button" data-go="pin">שינוי קוד גבאי<small>ויציאה מכל המכשירים</small></button>
   </div>
   <p class="foot"><a class="toKiosk" href="__HOME__" target="_top">לדף הרישום</a> <span id="period"></span></p>
@@ -196,7 +196,7 @@ window.onerror = function (msg, src, line) {
       <button class="btn" id="calNext" type="button" aria-label="החודש הבא">←</button>
     </div>
     <div id="calGrid"></div>
-    <p class="g-meta" style="margin-top:10px">לחיצה על יום שעבר מסמנת או מבטלת נוכחות. השינויים נשמרים רק בלחיצה על "שמירה". ימים אפורים אינם ימי מניין. את היום רושמים בדף הרישום.</p>
+    <p class="g-meta" style="margin-top:10px">לחיצה על יום שעבר מסמנת או מבטלת נוכחות. השינויים נשמרים רק בלחיצה על "שמירה". ימים אפורים אינם ימי פעילות. את היום רושמים בדף הרישום.</p>
   </div>
 </section>
 
@@ -241,9 +241,9 @@ window.onerror = function (msg, src, line) {
 <section class="view" id="v-settings" hidden>
   <div id="settingsNote"></div>
   <div class="card">
-    <label class="field"><span>שם המניין</span><input id="setName" type="text" maxlength="60"></label>
+    <label class="field"><span>שם הפעילות</span><input id="setName" type="text" maxlength="60"></label>
     <div class="row"><label>מי נרשם <select id="setWho"><option value="adults">מבוגרים</option><option value="kids">ילדים</option><option value="both">מבוגרים וילדים</option></select></label></div>
-    <div class="field"><span>ימי המניין</span>
+    <div class="field"><span>ימי הפעילות</span>
       <div class="row" id="setDays" style="margin-top:4px"></div>
       <small class="g-meta">רק בימים אלה יש רישום, והם נספרים באחוזים. מוצאי שבת — רק אם מסמנים.</small></div>
     <div class="row">
@@ -269,8 +269,8 @@ window.onerror = function (msg, src, line) {
     <p class="g-meta" style="margin-top:10px">מחוץ לשעות הרישום אפשר לרשום רק במצב גבאי. השינויים נשמרים בגיליון "הגדרות".</p>
   </div>
   <div class="card">
-    <b>ימים ללא מניין</b>
-    <p class="lead">תאריכים מסוימים שבהם אין מניין (למשל חופשה) לא נספרים בחישוב האחוזים. ימים טובים וימים שאינם מימי המניין לא נספרים ממילא.</p>
+    <b>ימים ללא פעילות</b>
+    <p class="lead">תאריכים מסוימים שבהם אין פעילות (למשל חופשה) לא נספרים בחישוב האחוזים. ימים טובים וימים שאינם מימי הפעילות לא נספרים ממילא.</p>
     <div id="noMinyanList"></div>
     <div class="row"><input type="date" id="noMinyanDate"><button class="btn" id="noMinyanAdd" type="button">הוספה</button></div>
   </div>

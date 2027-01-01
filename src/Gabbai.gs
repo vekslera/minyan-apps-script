@@ -1,6 +1,6 @@
 // ======================================================================================
 //  GABBAI TOOLS PAGE (web app, "?k=…&view=gabbai")
-//  The Sheet's מניין menu, in the browser and on a phone: review list, WhatsApp import, reports,
+//  The Sheet's פעילות menu, in the browser and on a phone: review list, WhatsApp import, reports,
 //  lottery, duplicates, the registration link, changing the code. Every call needs a gabbai session
 //  (Auth.gs). The work itself is shared with the Sheet menu (Admin.gs, Reports.gs, Duplicates.gs).
 // ======================================================================================
@@ -104,8 +104,8 @@ function gabbaiSaveSettings(key, session, d) {
   const name = clean_(d.name);
   const from = Number(d.from), to = Number(d.to), thr = Number(d.threshold), reb = Number(d.rebbe);
   const start = toKey_(d.start, tz), end = toKey_(d.end, tz);
-  if (!name) throw new Error('חסר שם למניין');
-  if (name.length > 60) throw new Error('שם המניין ארוך מדי');
+  if (!name) throw new Error('חסר שם לפעילות');
+  if (name.length > 60) throw new Error('שם הפעילות ארוך מדי');
   const half = x => isFinite(x) && Math.round(x * 2) === x * 2;                 // whole or half hours
   if (!(half(from) && half(to) && from >= 0 && to <= 24 && from < to)) throw new Error('שעות הרישום אינן תקינות: "משעה" צריכה להיות לפני "עד שעה", בקפיצות של חצי שעה');
   if (!start || !end) throw new Error('תאריכי התקופה אינם תקינים');
@@ -114,7 +114,7 @@ function gabbaiSaveSettings(key, session, d) {
   if (!(reb >= 0 && reb <= 100)) throw new Error('אחוז הנוכחות לדוח לרבי צריך להיות בין 0 (כבוי) ל-100');
   // days: weekday numbers 0 (Sunday) … 6 (Motzaei Shabbat); left out = unchanged
   const days = d.days === undefined ? null : Array.from(new Set((d.days || []).map(Number))).filter(x => x >= 0 && x <= 6).sort();
-  if (days && !days.length) throw new Error('יש לבחור לפחות יום מניין אחד');
+  if (days && !days.length) throw new Error('יש לבחור לפחות יום פעילות אחד');
   // the gabbai's name and phone (for the QR sign): optional; left out = unchanged
   const gName = d.gabbaiName === undefined ? null : clean_(d.gabbaiName);
   if (gName && gName.length > 40) throw new Error('שם הגבאי ארוך מדי');

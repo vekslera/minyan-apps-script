@@ -233,7 +233,7 @@ function askWebUrl_(ui) {
   return true;
 }
 
-/** מניין → כתובת דף הרישום: paste (or replace) the web-app address, then show the link. */
+/** פעילות → כתובת דף הרישום: paste (or replace) the web-app address, then show the link. */
 function menuWebUrl() {
   const ui = SpreadsheetApp.getUi();
   if (secret_('deploymentId')) {

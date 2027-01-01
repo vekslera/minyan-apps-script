@@ -1,6 +1,6 @@
 # Children's registration: design
 
-Status: approved by the owner on 2026-12-31, except rule 3 of the parent's screen (cousins), still being discussed. Names below are invented.
+Status: approved by the owner on 2026-12-31; rule 3 of the parent's screen (cousins) on 2027-01-01. Names below are invented.
 
 ## Why
 
@@ -166,7 +166,7 @@ put in git, tests or docs.
 One step at a time, each with tests, README, help sheet, commit and approval:
 
 1. Settings, tabs, and bringing in the list. **Done.**
-2. "פעילות" instead of "מניין" in the whole interface.
+2. "פעילות" instead of "מניין" in the whole interface. **Done.**
 3. The parent's screen, sending for approval, and the WhatsApp button.
 4. Organizers: child search, new child, approvals.
 5. Organizers: editing a child in the gabbai tools.

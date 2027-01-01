@@ -29,7 +29,7 @@ function gabbaiSavePersonDays(key, session, id, changes) {
     const add = [], drop = new Set();
     (changes || []).forEach(c => {
       const k = toKey_(c.date, ctx.tz);
-      if (!k || !personDayOpen_(ctx, k)) throw new Error('אי אפשר לשנות את ' + (k ? fmtKey_(k) : 'התאריך') + ': רק ימי מניין שעברו, בתוך התקופה');
+      if (!k || !personDayOpen_(ctx, k)) throw new Error('אי אפשר לשנות את ' + (k ? fmtKey_(k) : 'התאריך') + ': רק ימי פעילות שעברו, בתוך התקופה');
       if (c.on) add.push(k); else drop.add(k);
     });
     // Rows to delete, from the bottom up, so the numbers above stay right (attRows starts at row 2).

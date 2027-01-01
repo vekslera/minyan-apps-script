@@ -7,6 +7,8 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
 - **One step at a time.** When given a list, do one step, then: update the README, commit, report briefly, and **wait for approval** before the next step. Small related items may share a commit when the user agrees.
 - **Ask before building** only when a wrong guess is expensive; otherwise build and state the choices made.
 - **README with every change**: install, daily use, settings table, troubleshooting, files table, tests. Also the Hebrew help sheet (`writeHelp_` in `Setup.gs`) when users see the change.
+- **The interface says "פעילות", never "מניין"** (not every copy is a minyan). "מניין" appears only in names people give
+  (values). Old labels in existing Sheets are read through `settingLabel_` (`Wording.gs`); a test scans `src/` for the word.
 - **Interface 100% Hebrew.** Code, comments, README and commit messages in English.
 - **Never use a real value as an example** — not in docs, UI text, tests or comments. A value the user mentions may become the real password (this happened once and the history had to be rewritten). Use neutral placeholders (`testcode9`, `''`).
 - Commits: author `Alex <vekslera@gmail.com>`; end the message with the Co-Authored-By / session trailer.
@@ -81,7 +83,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
   `deploy-all` opens each page with its key after updating; the bad-link page's title ("הקישור אינו תקין",
   `doGet`) is what it looks for, so keep that title distinct. The check reads only the `<title>`: Google's wrapper
   page is full of its own JavaScript, so never search its text for words like "TypeError" (that gave false alarms).
-- The page address: `deploymentId`, else `WEB_URL` (pasted in **מניין → כתובת דף הרישום (הדבקה)** — how copies
+- The page address: `deploymentId`, else `WEB_URL` (pasted in **פעילות → כתובת דף הרישום (הדבקה)** — how copies
   get it). **Never `ScriptApp.getService().getUrl()`**: in a copy it returned an /exec address that opens a Drive
   error page (the mock returns a wrong address on purpose).
 - The הגדרות sheet: everything the gabbai changes (name, period, thresholds, hours, minyan weekdays, shul point,
@@ -91,7 +93,7 @@ Minyan attendance tracker: a Google Sheet with a bound Apps Script project. Peop
 - The gabbai code: document properties only (`GABBAI_PIN`) — never in the Sheet, never in git.
 - Thresholds: lottery and report to the Rebbe (default 25); **0 = switched off** (tool stays visible, marked
   "כבוי", in the tools and in the Sheet menu). Hours are text in half-hour steps (`8:30`).
-- Minyan weekdays (`ימי המניין`, Hebrew letters, default `א ב ג ד ה ו`; `ש` = **Motzaei Shabbat**, Saturday's date, only when chosen; users never see it called "שבת"): `s.days` = weekday numbers 0–6. A day
+- Minyan weekdays (`ימי הפעילות`, Hebrew letters, default `א ב ג ד ה ו`; `ש` = **Motzaei Shabbat**, Saturday's date, only when chosen; users never see it called "שבת"): `s.days` = weekday numbers 0–6. A day
   counts when `isMinyanDay_` (a minyan weekday, not in column E); registration, gabbai mode and the import refuse
   other weekdays. Before `s.start` (`periodNotStarted_`) and after `s.end` (`periodEnded_`)
   registration is closed, in gabbai mode too for dates outside the period; the review list and the import stay open.
@@ -144,7 +146,7 @@ All in `deploy/`: `deploy.cmd` (double-click) or `.\deploy\deploy.ps1 "msg"` = `
 the **same** deployment (the link and printed QR codes stay valid). Never create a new deployment. With several
 minyanim: `deploy-all.cmd` (all + the template) or `template.cmd` (`-Templates`: entries without a page). The template
   lives in the maintainer's account. After a settings-layout change, run
-**מניין → הגדרה ראשונית** once in each minyan. Then `git push`. Test the .ps1 scripts with PowerShell 7 and a fake
+**פעילות → הגדרה ראשונית** once in each minyan. Then `git push`. Test the .ps1 scripts with PowerShell 7 and a fake
 `clasp` on PATH; keep them Windows PowerShell 5.1-compatible (it is what `*.cmd` runs).
 
 ## Where we stopped (read this first in a new session)
@@ -155,7 +157,7 @@ minyanim: `deploy-all.cmd` (all + the template) or `template.cmd` (`-Templates`:
   Sheet's document properties).
 - Last work, all committed and pushed: the printable QR sign (prize, lottery and Rebbe thresholds, Hebrew dates,
   smaller QR), the prize setting, email alerts, the read-only account row, the template in the maintainer's account.
-- Hebrew-date column in the attendance sheet: done; after deploying, run **מניין → הגדרה ראשונית** once in each minyan.
+- Hebrew-date column in the attendance sheet: done; after deploying, run **פעילות → הגדרה ראשונית** once in each minyan.
 - **In progress: children's registration.** Spec: `docs/superpowers/specs/2026-12-31-children-registration-design.md` (its
   "Order of work" says what is done). The owner's list of children is private: never in git, tests or docs.
 - Not done yet: the report to the Rebbe's exact contents and sending it by email (the owner: less relevant for now). The owner has new fixes and one big change to describe.

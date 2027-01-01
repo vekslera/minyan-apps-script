@@ -16,7 +16,7 @@ function runWeekly() {
 function openFinal() {
   var p = S.info && S.info.period;
   $('finalLead').textContent = p ? 'התקופה: ' + p.start + ' – ' + p.end + '. ' +
-                                   (S.info.lotteryOn ? 'בהגרלה משתתפים מי שהגיעו ל-' + p.threshold + '% מימי המניין ומעלה.' : 'ההגרלה כבויה — הסיכום בלי סימון משתתפים.')
+                                   (S.info.lotteryOn ? 'בהגרלה משתתפים מי שהגיעו ל-' + p.threshold + '% מימי הפעילות ומעלה.' : 'ההגרלה כבויה — הסיכום בלי סימון משתתפים.')
                                  : 'תחילת וסוף התקופה עדיין לא מולאו בגיליון "הגדרות".';
   $('finalBtn').disabled = !p;
 }
@@ -28,7 +28,7 @@ function runFinal() {
 
 function openRebbe() {
   var p = S.info && S.info.period;
-  $('rebbeLead').textContent = p ? 'התקופה: ' + p.start + ' – ' + p.end + '. נכללים מי שהגיעו ל-' + p.rebbe + '% מימי המניין ומעלה, לפי שם משפחה.'
+  $('rebbeLead').textContent = p ? 'התקופה: ' + p.start + ' – ' + p.end + '. נכללים מי שהגיעו ל-' + p.rebbe + '% מימי הפעילות ומעלה, לפי שם משפחה.'
                                  : 'תחילת וסוף התקופה עדיין לא מולאו בגיליון "הגדרות".';
   $('rebbeBtn').disabled = !p;
 }

@@ -58,7 +58,7 @@ function renderCalendar() {
   var i = months.indexOf(PD.month), days = data.days.filter(function (d) { return d.k.slice(0, 7) === PD.month; });
   var counted = data.days.filter(function (d) { return d.minyan && d.k <= data.today; }), n = counted.filter(dayOn).length;
   $('personName').textContent = data.name;
-  $('personStats').textContent = counted.length ? n + ' מתוך ' + counted.length + ' ימי מניין (' + Math.round(100 * n / counted.length) + '%)' : 'עוד לא היו ימי מניין בתקופה';
+  $('personStats').textContent = counted.length ? n + ' מתוך ' + counted.length + ' ימי פעילות (' + Math.round(100 * n / counted.length) + '%)' : 'עוד לא היו ימי פעילות בתקופה';
   var heb = []; days.forEach(function (d) { if (heb.indexOf(d.month) < 0) heb.push(d.month); });
   $('calTitle').innerHTML = MONTHS[+PD.month.slice(5) - 1] + ' ' + PD.month.slice(0, 4) + '<small>' + esc(heb.join('–')) + '</small>';
   $('calPrev').disabled = i <= 0; $('calNext').disabled = i >= months.length - 1;

@@ -5,7 +5,7 @@ function loadLink() {
   $('linkBox').innerHTML = '<div class="empty">טוען…</div>';
   call('Link', [], function (r) {
     if (!r.link) {
-      $('linkBox').innerHTML = '<p>כתובת דף הרישום לא ידועה. בגיליון: מניין ← כתובת דף הרישום (הדבקה).</p>';
+      $('linkBox').innerHTML = '<p>כתובת דף הרישום לא ידועה. בגיליון: פעילות ← כתובת דף הרישום (הדבקה).</p>';
       return;
     }
     $('linkBox').innerHTML = '<div id="qr"></div><b>הקישור לדף הרישום</b><div class="url" id="url">' + esc(r.link) + '</div>' +

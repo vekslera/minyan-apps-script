@@ -123,7 +123,7 @@ if ($Add) {
   if ($sid -eq $main -and (Secret "deploymentId") -and (Secret "kioskKey")) {
     $fromSecrets = "https://script.google.com/macros/s/$(Secret 'deploymentId')/exec?k=$(Secret 'kioskKey')"
   }
-  Write-Host "Registration link: in its Sheet, מניין -> קישור לדף הרישום -> העתקה (it ends with ?k=...). Empty = upload only (the template)."
+  Write-Host "Registration link: in its Sheet, פעילות -> קישור לדף הרישום -> העתקה (it ends with ?k=...). Empty = upload only (the template)."
   $addr = (Read-Host ("Registration link" + $(if ($fromSecrets) { " (Enter = the one in Secrets.gs)" } else { "" }))).Trim()
   if (-not $addr) { $addr = $fromSecrets }
   $did = ""; $key = ""
@@ -132,7 +132,7 @@ if ($Add) {
     if (-not $p) { Write-Error "That isn't a registration link (https://script.google.com/macros/s/.../exec?k=...)."; exit 1 }
     $did = $p[0]; $key = $p[1]
   }
-  Write-Host "Google account: the one that owns its Sheet (in its Sheet: הגדרות -> חשבון Google של המניין). Address only, never a password."
+  Write-Host "Google account: the one that owns its Sheet (in its Sheet: הגדרות -> חשבון Google של הפעילות). Address only, never a password."
   $acc = Read-Account "Google account (Enter = skip)"
   $items += [pscustomobject]@{ name = $name; scriptId = $sid; deploymentId = $did; key = $key; account = $acc }
   Write-List $items
@@ -140,7 +140,7 @@ if ($Add) {
   if ($did) {
     Write-Host ""
     Write-Host "Once, before its first update: open its Sheet signed in as the clasp account,"
-    Write-Host "choose  מניין -> קישור לדף הרישום  and allow the permissions. After the update its page runs as that account."
+    Write-Host "choose  פעילות -> קישור לדף הרישום  and allow the permissions. After the update its page runs as that account."
   }
   exit 0
 }
@@ -174,7 +174,7 @@ function Invoke-Clasp {
   return $LASTEXITCODE
 }
 # Opens the page as a worshipper would, with its key, and reads the page's title (set in Kiosk.gs doGet_):
-# "רישום נוכחות במניין" = the registration page; "הקישור אינו תקין" = the key doesn't open it; anything else is
+# "רישום נוכחות" = the registration page; "הקישור אינו תקין" = the key doesn't open it; anything else is
 # one of Google's pages (an error, or permissions not yet allowed). Google's wrapper page is full of its own
 # JavaScript, so its text is never searched for error words.
 function Check-Page($m) {
@@ -188,15 +188,15 @@ function Check-Page($m) {
   }
   $t = [regex]::Match($body, '<title>([^<]*)</title>')
   $title = if ($t.Success) { [System.Net.WebUtility]::HtmlDecode($t.Groups[1].Value).Trim() } else { "" }
-  if ($title -match 'רישום נוכחות במניין') {
+  if ($title -match 'רישום נוכחות') {
     if (-not $m.key) { return "no key in minyanim.json, so only the address was checked (-Remove and -Add again with the registration link)" }
     return ""
   }
   if ($title -match 'הקישור אינו תקין') {
     if (-not $m.key) { return "no key in minyanim.json, so only the address was checked (-Remove and -Add again with the registration link)" }
-    return "THE REGISTRATION LINK NO LONGER WORKS (wrong key). If Secrets.gs was just removed: put it back, run deploy-all again, then run מניין -> הגדרה ראשונית in that Sheet"
+    return "THE REGISTRATION LINK NO LONGER WORKS (wrong key). If Secrets.gs was just removed: put it back, run deploy-all again, then run פעילות -> הגדרה ראשונית in that Sheet"
   }
-  $hint = if ($body -match 'Authorization is required' -or $code -eq 403) { " - probably permissions: open its Sheet as the clasp account, מניין -> הגדרה ראשונית, allow" } else { "" }
+  $hint = if ($body -match 'Authorization is required' -or $code -eq 403) { " - probably permissions: open its Sheet as the clasp account, פעילות -> הגדרה ראשונית, allow" } else { "" }
   return "the page is not the registration page (HTTP $code, title: '$title')$hint"
 }
 

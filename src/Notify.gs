@@ -15,7 +15,7 @@
 //  the app shows its users) are never sent.
 // ======================================================================================
 
-const ALERTS = { THROTTLE_S: 3600, CHECK_HOUR: 22, PENDING_MANY: 20, QUIET_DAYS: 3, ENDED_DAYS: 3, FROM_NAME: 'מניין — התראות' };
+const ALERTS = { THROTTLE_S: 3600, CHECK_HOUR: 22, PENDING_MANY: 20, QUIET_DAYS: 3, ENDED_DAYS: 3, FROM_NAME: 'פעילות — התראות' };
 
 /** The registration page (Apps Script calls doGet by this name): builds it, and reports a failure. */
 function doGet(e) {
@@ -53,11 +53,11 @@ function scrub_(s) {
 }
 /** The app's own messages to its users are Hebrew; an error without Hebrew is one nobody meant. */
 function unexpectedError_(message) { return !/[א-ת]/.test(String(message || '')); }
-/** "steinbach · מניין שחרית": the short name from deploy\minyanim.json (in Maintainer.gs), then the minyan's own name. */
+/** "shulA · פעילות לדוגמה": the short name from deploy\minyanim.json (in Maintainer.gs), then the minyan's own name. */
 function notifyName_() {
   let name;
   try { const ss = SpreadsheetApp.getActive(); name = readSettings_(ss, ss.getSpreadsheetTimeZone()).name; }
-  catch (e) { try { name = SpreadsheetApp.getActive().getName(); } catch (e2) { name = 'מניין'; } }
+  catch (e) { try { name = SpreadsheetApp.getActive().getName(); } catch (e2) { name = 'פעילות'; } }
   const m = maintainer_(), short = m && m.minyan ? String(m.minyan) : '';
   return short ? short + ' · ' + name : name;
 }
@@ -85,11 +85,11 @@ function clientError(auth, info) {
   return reportError_(String(info.page || 'page') + ' · ' + String(info.where || ''), msg);
 }
 
-/** מניין → שליחת התראת בדיקה למפתח: one notification, to see that alerts arrive. */
+/** פעילות → שליחת התראת בדיקה למפתח: one notification, to see that alerts arrive. */
 function menuTestAlert() {
   const ui = SpreadsheetApp.getUi();
   if (!maintainer_()) {
-    ui.alert('התראות למפתח', 'ההתראות אינן מופעלות בגיליון הזה. הן מופעלות כשהמפתח מעדכן את המניין (deploy-all).', ui.ButtonSet.OK);
+    ui.alert('התראות למפתח', 'ההתראות אינן מופעלות בגיליון הזה. הן מופעלות כשהמפתח מעדכן את הפעילות (deploy-all).', ui.ButtonSet.OK);
     return;
   }
   const ok = notify_('בדיקה · ' + notifyName_(), 'התראת בדיקה מהגיליון. אם היא הגיעה — ההתראות עובדות.');
@@ -122,7 +122,7 @@ function dailyCheck() {
 function dailyProblems_(ss, today) {
   const ctx = loadCtx_(ss), s = ctx.settings, out = [];
   const daysTo = k => Math.round((Date.parse(k) - Date.parse(today)) / 86400000);
-  if (!kioskLink_(s)) out.push('כתובת דף הרישום לא הוגדרה (מניין ← כתובת דף הרישום (הדבקה)).');
+  if (!kioskLink_(s)) out.push('כתובת דף הרישום לא הוגדרה (פעילות ← כתובת דף הרישום (הדבקה)).');
   if (s.end) {
     const left = daysTo(s.end);
     if (left < 0 && -left <= ALERTS.ENDED_DAYS) out.push('התקופה הסתיימה ב-' + fmtKey_(s.end) + '. תקופה חדשה: כלי הגבאי ← הגדרות.');
@@ -136,7 +136,7 @@ function dailyProblems_(ss, today) {
     }
     if (days.length === ALERTS.QUIET_DAYS) {
       const seen = new Set(ctx.attRows.map(r => r[0] ? toKey_(r[0], ctx.tz) : '').filter(Boolean));
-      if (days.every(k => !seen.has(k))) out.push('אין אף רישום ב-' + ALERTS.QUIET_DAYS + ' ימי המניין האחרונים. כדאי לבדוק שהדף והקישור עובדים.');
+      if (days.every(k => !seen.has(k))) out.push('אין אף רישום ב-' + ALERTS.QUIET_DAYS + ' ימי הפעילות האחרונים. כדאי לבדוק שהדף והקישור עובדים.');
     }
   }
   const waiting = countPendingNames_(ss);
